@@ -44,20 +44,20 @@ export const AccessibilityTopBar: React.FC = () => {
 
   return (
     <div className="w-full bg-surface-container-low border-b-2 border-outline-variant">
-      <div className="max-w-7xl mx-auto px-6 py-space-sm flex flex-wrap items-center justify-between gap-space-sm">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wide font-bold">
           Accessibility Controls
         </span>
-        <div className="flex flex-wrap items-center gap-space-md">
+        <div className="grid grid-cols-1 md:flex md:flex-row items-center gap-3 w-full md:w-auto">
           <button
             aria-checked={doubleText}
             role="switch"
             type="button"
             onClick={toggleDoubleText}
-            className={`h-12 px-space-md border-2 rounded-lg flex items-center gap-space-sm font-label-lg text-label-lg transition-colors cursor-pointer ${
+            className={`w-full md:w-auto h-12 px-4 border-2 rounded-lg flex items-center justify-center md:justify-start gap-space-sm font-label-lg text-label-lg transition-colors cursor-pointer whitespace-nowrap ${
               doubleText
                 ? 'bg-primary-container text-on-primary border-primary'
-                : 'bg-surface-container-lowest border-outline-variant text-on-surface hover:bg-surface-container-high'
+                : 'bg-white border-[#CBD5E1] text-on-surface hover:bg-surface-container-high'
             }`}
           >
             <span className="material-symbols-outlined text-[20px]">text_fields</span>
@@ -68,10 +68,10 @@ export const AccessibilityTopBar: React.FC = () => {
             role="switch"
             type="button"
             onClick={toggleHighContrast}
-            className={`h-12 px-space-md border-2 rounded-lg flex items-center gap-space-sm font-label-lg text-label-lg transition-colors cursor-pointer ${
+            className={`w-full md:w-auto h-12 px-4 border-2 rounded-lg flex items-center justify-center md:justify-start gap-space-sm font-label-lg text-label-lg transition-colors cursor-pointer whitespace-nowrap ${
               highContrast
                 ? 'bg-on-surface text-surface border-on-surface'
-                : 'bg-surface-container-lowest border-outline-variant text-on-surface hover:bg-surface-container-high'
+                : 'bg-white border-[#CBD5E1] text-on-surface hover:bg-surface-container-high'
             }`}
           >
             <span className="material-symbols-outlined text-[20px]">contrast</span>

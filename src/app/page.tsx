@@ -281,7 +281,7 @@ export default function SearchPage() {
   const isCriticalShortage = totalUnits === 0
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-space-lg flex flex-col gap-space-md">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-space-lg flex flex-col gap-space-md">
       {/* My Active Requests Quick-Access Banner */}
       {activeRequests.length > 0 && (
         <div className="bg-secondary-container border-2 border-secondary rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
@@ -310,14 +310,14 @@ export default function SearchPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter w-full items-start">
         {/* Sticky Filter Sidebar (col-span-4) */}
-        <aside className="lg:col-span-4 bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-lg shadow-sm">
+        <aside className="lg:col-span-4 bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-4 sm:p-space-lg flex flex-col gap-5 sm:gap-space-lg shadow-sm">
           <div className="flex items-center justify-between gap-2 border-b-2 border-outline-variant pb-space-sm">
-            <h2 className="font-title-lg text-title-lg text-on-surface font-extrabold">
+            <h2 className="font-title-lg text-title-lg text-on-surface font-extrabold whitespace-nowrap">
               Search Filters
             </h2>
             <span className="font-label-md text-label-md text-secondary uppercase tracking-wide font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse shrink-0"></span>
-              <span>● LIVE STOCK</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse shrink-0" aria-hidden="true"></span>
+              <span>LIVE STOCK</span>
             </span>
           </div>
 
@@ -347,7 +347,7 @@ export default function SearchPage() {
             <label className="font-title-lg text-title-lg text-on-surface font-bold">
               Blood Group Required
             </label>
-            <div className="grid grid-cols-4 gap-space-xs" role="radiogroup">
+            <div className="grid grid-cols-4 gap-2.5" role="radiogroup">
               {BLOOD_GROUPS.map((group) => {
                 const isSelected = selectedGroup === group
                 return (
@@ -355,7 +355,7 @@ export default function SearchPage() {
                     key={group}
                     type="button"
                     onClick={() => setSelectedGroup(group)}
-                    className={`h-[54px] rounded-lg border-2 font-title-md text-title-md transition-colors cursor-pointer font-bold ${isSelected
+                    className={`h-12 sm:h-[54px] rounded-lg border-2 font-title-md text-title-md transition-colors cursor-pointer font-bold ${isSelected
                         ? 'border-primary bg-primary-container text-on-primary font-black shadow-sm'
                         : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                       }`}

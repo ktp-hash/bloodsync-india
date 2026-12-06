@@ -184,15 +184,15 @@ export default function AdminVerificationPage() {
   })
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-space-lg flex flex-col gap-space-lg">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 md:py-space-lg flex flex-col gap-5 md:gap-space-lg">
       {/* Institutional Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md bg-surface-container-lowest border-2 border-outline-variant p-space-md rounded-xl shadow-sm">
-        <div className="flex items-center gap-space-sm flex-wrap">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest border-2 border-outline-variant p-4 md:p-space-md rounded-xl shadow-sm">
+        <div className="flex items-center gap-space-sm flex-wrap min-w-0">
           <span className="px-3 py-1.5 bg-amber-100 text-amber-900 border-2 border-amber-600 rounded-lg text-xs font-extrabold uppercase tracking-wide flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[18px]">shield_person</span>
             <span>SYSTEM ADMIN</span>
           </span>
-          <span className="font-title-md text-title-md text-on-surface font-extrabold">
+          <span className="font-title-md text-title-md text-on-surface font-extrabold break-all md:break-normal">
             {staffSession?.email || 'Authenticating...'}
           </span>
           <span className="text-sm font-semibold text-on-surface-variant">
@@ -203,7 +203,7 @@ export default function AdminVerificationPage() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="h-12 px-space-md bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-label-lg text-label-lg font-bold flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+          className="h-12 w-full md:w-auto px-space-md bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
         >
           <span className="material-symbols-outlined text-[20px]">logout</span>
           <span>Sign Out</span>
@@ -229,14 +229,14 @@ export default function AdminVerificationPage() {
       )}
 
       {/* Main Portal Mode Tabs */}
-      <div className="flex items-center gap-space-sm border-b-2 border-outline-variant pb-2">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-space-sm border-b-2 border-outline-variant pb-3 md:pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('licensing')}
-          className={`h-12 px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer ${
+          className={`h-12 w-full md:w-auto px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer flex items-center justify-center md:justify-start ${
             activeTab === 'licensing'
               ? 'bg-primary-container text-on-primary'
-              : 'text-on-surface-variant hover:bg-surface-container-high'
+              : 'text-on-surface-variant hover:bg-surface-container-high border-2 md:border-0 border-outline-variant'
           }`}
         >
           License Verification Queue ({centres.length})
@@ -244,10 +244,10 @@ export default function AdminVerificationPage() {
         <button
           type="button"
           onClick={() => setActiveTab('oversight')}
-          className={`h-12 px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer ${
+          className={`h-12 w-full md:w-auto px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer flex items-center justify-center md:justify-start ${
             activeTab === 'oversight'
               ? 'bg-primary-container text-on-primary'
-              : 'text-on-surface-variant hover:bg-surface-container-high'
+              : 'text-on-surface-variant hover:bg-surface-container-high border-2 md:border-0 border-outline-variant'
           }`}
         >
           Platform Oversight &amp; Audit Logs ({auditLogs.length})
@@ -257,7 +257,7 @@ export default function AdminVerificationPage() {
       {activeTab === 'licensing' ? (
         <>
           {/* Status Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-space-sm">
+          <div className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-2 md:gap-space-sm">
             {(['verified', 'under_review', 'license_expired'] as const).map((status) => {
               const count = centres.filter((c) =>
                 status === 'under_review'
@@ -272,7 +272,7 @@ export default function AdminVerificationPage() {
                   key={status}
                   type="button"
                   onClick={() => setActiveFilter(status)}
-                  className={`h-12 px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer border-2 ${
+                  className={`h-12 w-full md:w-auto px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer border-2 flex items-center justify-center md:justify-start ${
                     activeFilter === status
                       ? 'bg-primary-container text-on-primary border-primary shadow-sm'
                       : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-high'
@@ -302,9 +302,9 @@ export default function AdminVerificationPage() {
               filtered.map((org) => (
                 <div
                   key={org.id}
-                  className="bg-surface-container-lowest p-space-lg rounded-xl border-2 border-outline-variant shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md"
+                  className="bg-surface-container-lowest p-4 md:p-space-lg rounded-xl border-2 border-outline-variant shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md"
                 >
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5 md:gap-1 w-full md:w-auto">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-title-lg text-title-lg font-extrabold text-on-surface">{org.centre_name}</h3>
                       <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-surface-container-high text-on-surface">
@@ -312,7 +312,7 @@ export default function AdminVerificationPage() {
                       </span>
                       <span className="text-xs font-semibold text-on-surface-variant">({org.city})</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-on-surface-variant font-medium">
+                    <div className="grid grid-cols-1 md:flex md:flex-wrap items-start md:items-center gap-1 md:gap-x-4 md:gap-y-1 text-sm text-on-surface-variant font-medium">
                       <span>Form 28-C: <strong>{org.form_28c_license_no || 'Pending'}</strong></span>
                       <span>SBTC NOC: <strong>{org.sbtc_noc_no || 'Pending'}</strong></span>
                       <span>e-RaktKosh ID: <strong>{org.eraktkosh_id || 'ERK-PENDING'}</strong></span>
@@ -320,12 +320,12 @@ export default function AdminVerificationPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-space-sm shrink-0">
+                  <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-space-sm shrink-0 w-full md:w-auto">
                     {org.verification_status !== 'verified' ? (
                       <button
                         type="button"
                         onClick={() => handleUpdateStatus(org.id, 'verified')}
-                        className="h-12 px-space-md bg-secondary text-on-secondary rounded-lg font-label-lg text-label-lg font-bold hover:bg-on-secondary-fixed-variant transition-colors border-2 border-secondary cursor-pointer shadow-sm"
+                        className="h-12 w-full md:w-auto px-space-md bg-secondary text-on-secondary rounded-lg font-label-lg text-label-lg font-bold hover:bg-on-secondary-fixed-variant transition-colors border-2 border-secondary cursor-pointer shadow-sm flex items-center justify-center"
                       >
                         Approve Form 28-C
                       </button>
@@ -333,14 +333,14 @@ export default function AdminVerificationPage() {
                       <button
                         type="button"
                         onClick={() => handleUpdateStatus(org.id, 'under_review')}
-                        className="h-12 px-space-md bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-lg font-label-lg text-label-lg font-bold transition-colors border-2 border-outline-variant cursor-pointer"
+                        className="h-12 w-full md:w-auto px-space-md bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-lg font-label-lg text-label-lg font-bold transition-colors border-2 border-outline-variant cursor-pointer flex items-center justify-center"
                       >
                         Flag for Re-Audit
                       </button>
                     )}
                     <Link
                       href="/centre"
-                      className="h-12 px-space-md bg-surface-container-low hover:bg-surface-container-high text-on-surface rounded-lg font-label-lg text-label-lg font-bold transition-colors border-2 border-outline-variant flex items-center justify-center"
+                      className="h-12 w-full md:w-auto px-space-md bg-surface-container-low hover:bg-surface-container-high text-on-surface rounded-lg font-label-lg text-label-lg font-bold transition-colors border-2 border-outline-variant flex items-center justify-center"
                     >
                       Inspect Matrix
                     </Link>
@@ -381,7 +381,7 @@ export default function AdminVerificationPage() {
           </div>
 
           {/* Immutable Compliance Audit Logs */}
-          <div className="bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-space-lg">
+          <div className="bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-4 md:p-space-lg">
             <h2 className="font-title-lg text-title-lg font-extrabold text-on-surface mb-4">
               Immutable Compliance Audit Logs (`public.audit_logs`)
             </h2>
@@ -394,13 +394,13 @@ export default function AdminVerificationPage() {
                 {auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-4 bg-surface-container-low border-2 border-outline-variant rounded-lg flex flex-wrap items-center justify-between gap-2"
+                    className="p-4 bg-surface-container-low border-2 border-outline-variant rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-2"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-fixed text-xs font-extrabold">
+                    <div className="flex flex-wrap items-center gap-2 md:gap-3 min-w-0">
+                      <span className="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-fixed text-xs font-extrabold shrink-0">
                         {log.action}
                       </span>
-                      <span className="font-bold text-on-surface">
+                      <span className="font-bold text-on-surface break-all md:break-normal">
                         {log.entity_type} ({log.entity_id})
                       </span>
                     </div>

@@ -379,15 +379,15 @@ export default function CentreDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-space-lg flex flex-col gap-space-lg">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 md:py-space-lg flex flex-col gap-5 md:gap-space-lg">
       {/* Institutional Top Bar with Staff Email, Role Badge, and Sign Out */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md bg-surface-container-lowest border-2 border-outline-variant p-space-md rounded-xl shadow-sm">
-        <div className="flex items-center gap-space-sm flex-wrap">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest border-2 border-outline-variant p-4 md:p-space-md rounded-xl shadow-sm">
+        <div className="flex items-center gap-space-sm flex-wrap min-w-0">
           <span className="px-3 py-1.5 bg-emerald-100 text-emerald-900 border-2 border-emerald-600 rounded-lg text-xs font-extrabold uppercase tracking-wide flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[18px]">local_hospital</span>
             <span>{staffSession?.role === 'admin' ? 'ADMIN INSPECTOR' : 'BLOOD CENTRE STAFF'}</span>
           </span>
-          <span className="font-title-md text-title-md text-on-surface font-extrabold">
+          <span className="font-title-md text-title-md text-on-surface font-extrabold break-all md:break-normal">
             {staffSession?.email}
           </span>
           <span className="text-sm font-semibold text-on-surface-variant">
@@ -399,7 +399,7 @@ export default function CentreDashboardPage() {
           type="button"
           disabled={isSigningOut}
           onClick={handleSignOut}
-          className="h-12 px-space-md bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-label-lg text-label-lg font-bold flex items-center gap-2 transition-colors cursor-pointer shrink-0 disabled:opacity-60"
+          className="h-12 w-full md:w-auto px-space-md bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 disabled:opacity-60"
         >
           {isSigningOut ? (
             <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
@@ -510,14 +510,14 @@ export default function CentreDashboardPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-space-sm border-b-2 border-outline-variant pb-2">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-space-sm border-b-2 border-outline-variant pb-3 md:pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('inventory')}
-          className={`h-12 px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer ${
+          className={`h-12 w-full md:w-auto px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer flex items-center justify-center md:justify-start ${
             activeTab === 'inventory'
               ? 'bg-primary-container text-on-primary'
-              : 'text-on-surface-variant hover:bg-surface-container-high'
+              : 'text-on-surface-variant hover:bg-surface-container-high border-2 md:border-0 border-outline-variant'
           }`}
         >
           5x8 Component Stock Matrix
@@ -525,10 +525,10 @@ export default function CentreDashboardPage() {
         <button
           type="button"
           onClick={() => setActiveTab('requests')}
-          className={`h-12 px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer flex items-center gap-2 ${
+          className={`h-12 w-full md:w-auto px-space-md rounded-lg font-title-md text-title-md font-bold transition-colors cursor-pointer flex items-center justify-between md:justify-start gap-2 ${
             activeTab === 'requests'
               ? 'bg-primary-container text-on-primary'
-              : 'text-on-surface-variant hover:bg-surface-container-high'
+              : 'text-on-surface-variant hover:bg-surface-container-high border-2 md:border-0 border-outline-variant'
           }`}
         >
           <span>Incoming Patient Reservations</span>
@@ -540,8 +540,8 @@ export default function CentreDashboardPage() {
 
       {/* 5x8 Component Stock Matrix */}
       {activeTab === 'inventory' && currentCentre && (
-        <div className="bg-surface-container-lowest rounded-xl border-2 border-outline-variant p-space-md shadow-sm overflow-x-auto">
-          <div className="flex items-center justify-between mb-space-md">
+        <div className="bg-surface-container-lowest rounded-xl border-2 border-outline-variant p-4 md:p-space-md shadow-sm md:overflow-x-auto">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-space-md">
             <div>
               <h2 className="font-title-lg text-title-lg text-on-surface font-extrabold">
                 Live Real-Time Inventory Control
@@ -550,13 +550,85 @@ export default function CentreDashboardPage() {
                 Adjust unit counts directly for {currentCentre.centre_name}
               </p>
             </div>
-            <span className="px-3 py-1 bg-secondary-container text-on-secondary-fixed text-xs font-bold rounded-lg border border-secondary flex items-center gap-1.5">
+            <span className="px-3 py-1 bg-secondary-container text-on-secondary-fixed text-xs font-bold rounded-lg border border-secondary flex items-center gap-1.5 w-fit whitespace-nowrap">
               <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
               <span>{isSyncing ? 'Syncing...' : 'Realtime Active'}</span>
             </span>
           </div>
 
-          <table className="w-full text-left border-collapse">
+          {/* Mobile Stacked Stock Cards (< 768px) */}
+          <div className="md:hidden flex flex-col gap-4">
+            {matrix.map((row, idx) => {
+              const isOutOfStock = row.prbc === 0 && row.group === 'O-'
+              const compLabels: { key: 'wb' | 'prbc' | 'sdp' | 'rdp' | 'ffp'; label: string }[] = [
+                { key: 'wb', label: 'Whole Blood' },
+                { key: 'prbc', label: 'PRBC' },
+                { key: 'sdp', label: 'SDP (Platelets)' },
+                { key: 'rdp', label: 'RDP (Platelets)' },
+                { key: 'ffp', label: 'FFP (Plasma)' },
+              ]
+              return (
+                <div
+                  key={`mob-${row.group}`}
+                  className={`p-4 rounded-xl border-2 border-outline-variant flex flex-col gap-3 ${
+                    isOutOfStock ? 'bg-primary-fixed/40' : 'bg-surface-container-low'
+                  }`}
+                >
+                  <div className="flex items-center justify-between border-b-2 border-outline-variant pb-2">
+                    <span className="font-headline-sm text-headline-sm font-extrabold text-on-surface">
+                      Blood Group {row.group}
+                    </span>
+                    {isOutOfStock && (
+                      <span className="px-2.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed border border-primary text-xs font-extrabold">
+                        O- PRBC OUT
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    {compLabels.map(({ key, label }) => {
+                      const count = row[key]
+                      return (
+                        <div
+                          key={key}
+                          className="bg-surface-container-lowest p-3 rounded-lg border-2 border-outline-variant flex items-center justify-between gap-2"
+                        >
+                          <span className="text-[18px] font-bold text-on-surface">{label}</span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${row.group} ${key} mobile`}
+                              onClick={() => updateUnits(idx, key, -1)}
+                              className="w-12 h-12 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-xl border-2 border-outline-variant cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <span
+                              className={`w-10 text-center text-[20px] tabular-nums font-extrabold ${
+                                count === 0 ? 'text-primary font-black' : 'text-on-surface'
+                              }`}
+                            >
+                              {count}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Increase ${row.group} ${key} mobile`}
+                              onClick={() => updateUnits(idx, key, 1)}
+                              className="w-12 h-12 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-xl border-2 border-outline-variant cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Desktop 5x8 Matrix Table (>= 768px — preserved) */}
+          <table className="hidden md:table w-full text-left border-collapse">
             <thead>
               <tr className="border-b-2 border-outline-variant text-on-surface-variant font-bold text-sm">
                 <th className="py-3 px-4">Group</th>
@@ -671,24 +743,24 @@ export default function CentreDashboardPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-space-sm shrink-0">
+                  <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-space-sm shrink-0 w-full md:w-auto">
                     {isReqAccepted ? (
-                      <span className="h-12 px-5 bg-secondary-container text-on-secondary-fixed font-bold rounded-lg border-2 border-secondary flex items-center gap-1.5">
+                      <span className="h-12 px-5 bg-secondary-container text-on-secondary-fixed font-bold rounded-lg border-2 border-secondary flex items-center justify-center gap-1.5 w-full md:w-auto">
                         <span className="material-symbols-outlined text-[20px]">check_circle</span>
                         <span>UNITS RESERVED</span>
                       </span>
                     ) : isReqDeclined ? (
-                      <span className="h-12 px-5 bg-error-container text-on-error-container font-bold rounded-lg border-2 border-error flex items-center gap-1.5">
+                      <span className="h-12 px-5 bg-error-container text-on-error-container font-bold rounded-lg border-2 border-error flex items-center justify-center gap-1.5 w-full md:w-auto">
                         <span className="material-symbols-outlined text-[20px]">cancel</span>
                         <span>DECLINED</span>
                       </span>
                     ) : (
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 w-full md:w-auto">
                         <button
                           type="button"
                           disabled={isSyncing}
                           onClick={() => handleApproveRequest(req.id)}
-                          className="h-12 px-5 bg-secondary text-on-secondary font-bold rounded-lg hover:bg-on-secondary-fixed-variant transition-colors border-2 border-secondary cursor-pointer flex items-center gap-1.5 shadow-sm disabled:opacity-60"
+                          className="h-12 w-full md:w-auto px-5 bg-secondary text-on-secondary font-bold rounded-lg hover:bg-on-secondary-fixed-variant transition-colors border-2 border-secondary cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-60"
                         >
                           {processingRequestId === req.id ? (
                             <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
@@ -703,7 +775,7 @@ export default function CentreDashboardPage() {
                           type="button"
                           disabled={isSyncing}
                           onClick={() => handleDeclineRequest(req.id)}
-                          className="h-12 px-5 bg-primary-container text-on-primary hover:bg-primary font-bold rounded-lg transition-colors border-2 border-primary cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
+                          className="h-12 w-full md:w-auto px-5 bg-primary-container text-on-primary hover:bg-primary font-bold rounded-lg transition-colors border-2 border-primary cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
                         >
                           <span>DECLINE</span>
                         </button>

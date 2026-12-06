@@ -218,13 +218,13 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
   const displayCentrePhone = centreInfo?.public_phone || '+91 80 2502 4444'
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-space-lg">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 md:py-space-lg">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
         {/* LEFT COLUMN (col-span-5) */}
         <div className="lg:col-span-5 flex flex-col gap-space-md">
           {isCentreMode ? (
             <section
-              className={`p-6 rounded-xl shadow-md border-2 flex flex-col gap-space-sm ${
+              className={`p-4 md:p-6 rounded-xl shadow-md border-2 flex flex-col gap-space-sm ${
                 isDeclined
                   ? 'bg-error-container text-on-error-container border-error'
                   : 'bg-secondary-container text-on-secondary-fixed border-secondary'
@@ -384,7 +384,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
         </div>
 
         {/* RIGHT COLUMN (col-span-7) */}
-        <div className="lg:col-span-7 bg-surface-container-lowest text-on-surface p-6 rounded-xl shadow-md border-2 border-outline-variant flex flex-col gap-space-lg">
+        <div className="lg:col-span-7 bg-surface-container-lowest text-on-surface p-4 md:p-6 rounded-xl shadow-md border-2 border-outline-variant flex flex-col gap-space-lg">
           {/* Status Pulse Header */}
           <div
             className={`p-5 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-space-md ${
@@ -442,14 +442,14 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
             </div>
 
             {/* Stage 1 */}
-            <div className="flex items-stretch gap-space-md">
-              <div className="flex flex-col items-center shrink-0 w-10">
-                <div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-md text-title-md border-2 border-secondary font-bold">
+            <div className="flex items-stretch gap-3 md:gap-space-md">
+              <div className="flex flex-col items-center shrink-0 w-8 md:w-10">
+                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-md text-title-md border-2 border-secondary font-bold">
                   ✓
                 </div>
                 <div className="w-1.5 flex-1 bg-secondary-container my-1 rounded-full"></div>
               </div>
-              <div className="flex-1 bg-secondary-container text-on-secondary-fixed p-4 rounded-xl mb-space-sm flex items-center justify-between gap-space-sm border-2 border-secondary">
+              <div className="flex-1 min-w-0 bg-secondary-container text-on-secondary-fixed p-3.5 md:p-4 rounded-xl mb-space-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-space-sm border-2 border-secondary">
                 <div className="flex flex-col">
                   <span className="font-title-md text-title-md font-bold">
                     {isCentreMode
@@ -467,14 +467,14 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
             </div>
 
             {/* Stage 2 */}
-            <div className="flex items-stretch gap-space-md">
-              <div className="flex flex-col items-center shrink-0 w-10">
-                <div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-md text-title-md border-2 border-secondary font-bold">
+            <div className="flex items-stretch gap-3 md:gap-space-md">
+              <div className="flex flex-col items-center shrink-0 w-8 md:w-10">
+                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-md text-title-md border-2 border-secondary font-bold">
                   ✓
                 </div>
                 <div className="w-1.5 flex-1 bg-secondary-container my-1 rounded-full"></div>
               </div>
-              <div className="flex-1 bg-secondary-container text-on-secondary-fixed p-4 rounded-xl mb-space-sm flex items-center justify-between gap-space-sm border-2 border-secondary">
+              <div className="flex-1 min-w-0 bg-secondary-container text-on-secondary-fixed p-3.5 md:p-4 rounded-xl mb-space-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-space-sm border-2 border-secondary">
                 <div className="flex flex-col">
                   <span className="font-title-md text-title-md font-bold">2. Patient Mobile OTP Verified</span>
                   <span className="font-body-md text-body-md text-on-secondary-fixed-variant font-medium">
@@ -486,14 +486,14 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
             </div>
 
             {/* Stage 3 */}
-            <div className="flex items-stretch gap-space-md">
-              <div className="flex flex-col items-center shrink-0 w-10">
-                <div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-md text-title-md border-2 border-secondary font-bold">
+            <div className="flex items-stretch gap-3 md:gap-space-md">
+              <div className="flex flex-col items-center shrink-0 w-8 md:w-10">
+                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-title-md text-title-md border-2 border-secondary font-bold">
                   ✓
                 </div>
                 <div className="w-1.5 flex-1 bg-secondary-container my-1 rounded-full"></div>
               </div>
-              <div className="flex-1 bg-secondary-container text-on-secondary-fixed p-4 rounded-xl mb-space-sm flex items-center justify-between gap-space-sm border-2 border-secondary">
+              <div className="flex-1 min-w-0 bg-secondary-container text-on-secondary-fixed p-3.5 md:p-4 rounded-xl mb-space-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-space-sm border-2 border-secondary">
                 <div className="flex flex-col">
                   <span className="font-title-md text-title-md font-bold">
                     {isCentreMode
@@ -511,10 +511,10 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
             </div>
 
             {/* Stage 4 */}
-            <div className="flex items-stretch gap-space-md">
-              <div className="flex flex-col items-center shrink-0 w-10">
+            <div className="flex items-stretch gap-3 md:gap-space-md">
+              <div className="flex flex-col items-center shrink-0 w-8 md:w-10">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+                  className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center border-2 ${
                     isDeclined
                       ? 'bg-error-container text-on-error-container border-error font-bold'
                       : isAccepted
@@ -532,7 +532,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                 </div>
               </div>
               <div
-                className={`flex-1 p-4 rounded-xl flex items-center justify-between gap-space-sm border-2 ${
+                className={`flex-1 min-w-0 p-3.5 md:p-4 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-space-sm border-2 ${
                   isDeclined
                     ? 'bg-error-container text-on-error-container border-error'
                     : isAccepted
@@ -615,7 +615,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                 <p className="font-body-md text-body-md text-on-secondary-fixed-variant font-semibold">
                   {displayCentreAddress}
                 </p>
-                <div className="grid grid-cols-2 gap-space-sm pt-space-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-space-xs">
                   <div className="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col border border-outline-variant">
                     <span className="font-label-md text-label-md text-on-surface-variant font-bold">
                       Priority Hold Window
@@ -646,7 +646,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                     <button
                       type="button"
                       onClick={() => handleCopyPhone(displayCentrePhone.replace(/[^\d+]/g, ''))}
-                      className="h-12 px-4 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-lg font-label-lg text-label-lg font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                      className="h-12 w-full md:w-auto px-4 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-lg font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
                     >
                       <span className="material-symbols-outlined text-[20px]">
                         {copiedPhone ? 'check' : 'content_copy'}
@@ -656,7 +656,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                   </div>
                   <a
                     href={`tel:${displayCentrePhone.replace(/[^\d+]/g, '')}`}
-                    className="h-[54px] w-full bg-surface-container-lowest text-secondary text-lg font-title-md text-title-md rounded-xl flex items-center justify-center gap-space-xs transition-colors shadow-sm tabular-nums border-2 border-secondary font-extrabold hover:bg-secondary-fixed"
+                    className="min-h-[54px] px-4 py-2 w-full bg-surface-container-lowest text-secondary text-lg font-title-md text-title-md rounded-xl flex items-center justify-center gap-space-xs transition-colors shadow-sm tabular-nums border-2 border-secondary font-extrabold hover:bg-secondary-fixed text-center"
                   >
                     <span className="material-symbols-outlined text-[22px]">call</span>
                     <span>CALL BLOOD CENTRE DESK: {displayCentrePhone}</span>
@@ -691,7 +691,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                         <button
                           type="button"
                           onClick={() => handleCopyPhone(revealedDonor.phone_e164.replace(/[^\d+]/g, ''))}
-                          className="h-12 px-4 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-lg font-label-lg text-label-lg font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                          className="h-12 w-full md:w-auto px-4 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-lg font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
                         >
                           <span className="material-symbols-outlined text-[20px]">
                             {copiedPhone ? 'check' : 'content_copy'}
@@ -701,7 +701,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                       </div>
                       <a
                         href={`tel:${revealedDonor.phone_e164.replace(/[^\d+]/g, '')}`}
-                        className="h-[54px] w-full bg-surface-container-lowest text-primary text-lg font-title-md text-title-md rounded-xl flex items-center justify-center gap-space-xs transition-colors shadow-sm tabular-nums border-2 border-primary font-extrabold hover:bg-primary-fixed"
+                        className="min-h-[54px] px-4 py-2 w-full bg-surface-container-lowest text-primary text-lg font-title-md text-title-md rounded-xl flex items-center justify-center gap-space-xs transition-colors shadow-sm tabular-nums border-2 border-primary font-extrabold hover:bg-primary-fixed text-center"
                       >
                         <span className="material-symbols-outlined text-[22px]">call</span>
                         <span>CALL DONOR: {revealedDonor.phone_e164}</span>

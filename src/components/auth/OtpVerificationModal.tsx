@@ -248,16 +248,16 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/85 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 md:p-4 bg-inverse-surface/85 backdrop-blur-sm"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="otp-modal-title"
-        className="w-full max-w-2xl bg-surface-container-lowest p-8 rounded-xl shadow-2xl relative border-2 border-outline-variant max-h-[92vh] overflow-y-auto"
+        className="w-[95vw] md:w-full max-w-2xl bg-surface-container-lowest p-4 md:p-8 rounded-xl shadow-2xl relative border-2 border-outline-variant max-h-[90vh] md:max-h-[92vh] overflow-y-auto"
       >
         {/* Top Compliance Badge & Close */}
-        <div className="flex items-center justify-between mb-6 gap-3">
+        <div className="flex flex-wrap items-center justify-between mb-6 gap-3">
           <div
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-label-md text-label-md font-bold ${
               isCentre
@@ -441,7 +441,7 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-6 gap-3">
+              <div className="grid grid-cols-6 gap-1.5 md:gap-3">
                 {otp.map((digit, idx) => (
                   <input
                     key={idx}

@@ -197,13 +197,13 @@ export default function DonorRespondPage({ params }: { params: { alertId: string
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-space-lg">
+    <div className="max-w-4xl mx-auto px-3 md:px-6 py-4 md:py-space-lg">
       <div className="flex flex-col w-full gap-space-lg">
         {/* Back Navigation + Donor Status Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="h-12 px-5 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md font-bold flex items-center gap-2 transition-colors"
+            className="h-12 w-full md:w-auto px-5 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md font-bold flex items-center justify-center gap-2 transition-colors"
           >
             <span>← Back to Blood Search</span>
           </Link>
@@ -251,7 +251,7 @@ export default function DonorRespondPage({ params }: { params: { alertId: string
           </div>
         </div>
 
-        <section className="w-full bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col gap-space-md border-2 border-outline-variant">
+        <section className="w-full bg-surface-container-lowest rounded-xl shadow-md p-4 md:p-space-lg flex flex-col gap-space-md border-2 border-outline-variant">
           <div className="bg-error-container text-on-error-container p-space-md rounded-xl flex items-center gap-space-sm border-2 border-error">
             <span className="material-symbols-outlined text-[28px] shrink-0">emergency</span>
             <span className="font-title-lg text-title-lg tracking-tight font-extrabold">
@@ -322,12 +322,12 @@ export default function DonorRespondPage({ params }: { params: { alertId: string
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-space-xs">
+          <div className="flex flex-col md:flex-row gap-3 pt-space-xs">
             <button
               type="button"
               disabled={hasConfirmed || donorCooldownBlocked}
               onClick={handleConfirm}
-              className={`h-[54px] flex-1 rounded-xl flex items-center justify-center gap-space-xs font-title-md text-title-md transition-colors shadow-sm cursor-pointer border-2 font-extrabold disabled:opacity-60 disabled:cursor-not-allowed ${
+              className={`h-[54px] w-full md:w-auto md:flex-1 px-4 rounded-xl flex items-center justify-center gap-space-xs font-title-md text-title-md transition-colors shadow-sm cursor-pointer border-2 font-extrabold disabled:opacity-60 disabled:cursor-not-allowed ${
                 hasConfirmed
                   ? 'bg-secondary-container text-on-secondary-fixed border-secondary'
                   : 'bg-primary-container text-on-primary hover:bg-primary border-primary'

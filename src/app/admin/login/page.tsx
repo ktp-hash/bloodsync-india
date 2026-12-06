@@ -41,6 +41,7 @@ function normalizeIndianPhone(raw: string): string {
 
 export default function InstitutionalLoginPage() {
   const signInPasswordRef = useRef<HTMLInputElement | null>(null)
+  const signInSubmitRef = useRef<HTMLButtonElement | null>(null)
 
   const [activeTab, setActiveTab] = useState<'signin' | 'register'>('signin')
 
@@ -102,6 +103,11 @@ export default function InstitutionalLoginPage() {
     if (seededPass) {
       setPassword(seededPass)
       setStatusMessage(`Filled credentials for ${account.role === 'admin' ? 'System Admin' : account.centre_name || account.full_name}.`)
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        setTimeout(() => {
+          signInSubmitRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }, 100)
+      }
     } else {
       setPassword('')
       setStatusMessage(`Selected ${account.centre_name || account.full_name}. Enter the staff password you registered to sign in.`)
@@ -233,8 +239,8 @@ export default function InstitutionalLoginPage() {
   }
 
   return (
-    <div className="pt-10 pb-16 px-6 bg-background">
-      <div className="w-full max-w-2xl mx-auto bg-surface-container-lowest border-2 border-outline-variant rounded-2xl p-8 sm:p-10 shadow-md flex flex-col gap-space-lg">
+    <div className="pt-6 md:pt-10 pb-16 px-3 md:px-6 bg-background overflow-x-hidden">
+      <div className="w-full max-w-2xl mx-auto bg-surface-container-lowest border-2 border-outline-variant rounded-2xl p-4 sm:p-8 md:p-10 shadow-md flex flex-col gap-space-lg">
         {/* Compliance Header Banner */}
         <div className="bg-emerald-100 border-2 border-emerald-600 text-emerald-900 px-space-md py-3 rounded-xl flex items-center gap-space-sm">
           <span className="material-symbols-outlined text-emerald-800 text-[26px] shrink-0 font-bold">
@@ -264,7 +270,7 @@ export default function InstitutionalLoginPage() {
         <div
           role="tablist"
           aria-label="Institutional access modes"
-          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="grid grid-cols-1 md:grid-cols-2 gap-3"
         >
           <button
             type="button"
@@ -386,6 +392,7 @@ export default function InstitutionalLoginPage() {
               </div>
 
               <button
+                ref={signInSubmitRef}
                 type="submit"
                 disabled={isLoading}
                 className="w-full h-[54px] mt-space-sm bg-primary-container text-on-primary font-title-md text-[18px] rounded-xl flex items-center justify-center gap-space-sm border-2 border-primary font-extrabold hover:bg-primary transition-colors cursor-pointer shadow-md disabled:opacity-75 disabled:cursor-not-allowed"
@@ -418,7 +425,7 @@ export default function InstitutionalLoginPage() {
                   No institutional accounts found. Use &ldquo;Register New Blood Centre&rdquo; above to onboard a facility.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
                   {accountsDirectory.map((account) => {
                     const isAdmin = account.role === 'admin'
                     const displayTitle = isAdmin
@@ -650,7 +657,7 @@ export default function InstitutionalLoginPage() {
         )}
 
         {/* Upgraded 48px Bottom Navigation Buttons */}
-        <div className="pt-space-sm border-t-2 border-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="pt-space-sm border-t-2 border-outline-variant grid grid-cols-1 md:grid-cols-2 gap-3">
           <Link
             href="/"
             className="h-12 px-4 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl text-[18px] font-bold flex items-center justify-center transition-colors text-center"

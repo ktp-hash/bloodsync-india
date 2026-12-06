@@ -259,12 +259,12 @@ export default function DonorPage() {
   const visibleAlerts = pendingAlerts.filter((a) => !skippedAlertIds.includes(a.id))
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-space-lg flex flex-col gap-space-lg">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 md:py-space-lg flex flex-col gap-5 md:gap-space-lg">
       {/* Top Exit & Sign Out Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-3">
         <Link
           href="/"
-          className="h-12 px-5 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md font-bold flex items-center gap-2 transition-colors"
+          className="h-12 w-full md:w-auto px-5 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md font-bold flex items-center justify-center gap-2 transition-colors"
         >
           <span>← Back to Blood Search</span>
         </Link>
@@ -272,7 +272,7 @@ export default function DonorPage() {
           type="button"
           disabled={isSigningOut}
           onClick={handleSignOut}
-          className="h-12 px-5 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-label-lg text-label-lg font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+          className="h-12 w-full md:w-auto px-5 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
         >
           {isSigningOut ? (
             <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
@@ -309,8 +309,8 @@ export default function DonorPage() {
         </div>
 
         {/* Live Availability Toggle */}
-        <div className="flex items-center gap-4 bg-surface-container-lowest p-4 rounded-xl border-2 border-outline-variant shadow-sm">
-          <div className="flex flex-col text-right">
+        <div className="flex items-center justify-between md:justify-start gap-4 bg-surface-container-lowest p-4 rounded-xl border-2 border-outline-variant shadow-sm w-full md:w-auto">
+          <div className="flex flex-col text-left md:text-right">
             <span className="font-title-md text-title-md font-bold text-on-surface">Emergency Availability</span>
             <span className={`text-xs font-bold ${isInCooldown ? 'text-primary' : donorProfile.is_available ? 'text-secondary' : 'text-on-surface-variant'}`}>
               {isInCooldown
@@ -416,7 +416,7 @@ export default function DonorPage() {
           visibleAlerts.map((alert) => (
             <section
               key={alert.id}
-              className="w-full bg-surface-container-lowest rounded-xl shadow-md p-space-lg flex flex-col gap-space-md border-2 border-outline-variant"
+              className="w-full bg-surface-container-lowest rounded-xl shadow-md p-4 md:p-space-lg flex flex-col gap-space-md border-2 border-outline-variant"
             >
               <div className="flex flex-wrap items-center justify-between gap-space-sm">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -448,12 +448,12 @@ export default function DonorPage() {
                 </span>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-col md:flex-row gap-3">
                 <button
                   type="button"
                   disabled={confirmingAlertId === alert.id}
                   onClick={() => handleConfirmDonation(alert)}
-                  className="h-[54px] flex-1 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl flex items-center justify-center gap-2 font-title-md text-title-md border-2 border-emerald-900 font-extrabold cursor-pointer transition-colors shadow-sm disabled:opacity-60"
+                  className="h-[54px] w-full md:w-auto md:flex-1 px-4 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl flex items-center justify-center gap-2 font-title-md text-title-md border-2 border-emerald-900 font-extrabold cursor-pointer transition-colors shadow-sm disabled:opacity-60 text-center"
                 >
                   {confirmingAlertId === alert.id && (
                     <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
@@ -479,7 +479,7 @@ export default function DonorPage() {
         {/* 12-Column Bento Grid: NBTC Cooldown Tracker & Deferral Self-Reporting */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter mt-space-md">
           {/* NBTC Cooldown Tracker (col-span-6) */}
-          <section className="md:col-span-6 bg-surface-container-lowest p-space-lg rounded-xl border-2 border-outline-variant flex flex-col gap-space-md shadow-sm">
+          <section className="md:col-span-6 bg-surface-container-lowest p-4 md:p-space-lg rounded-xl border-2 border-outline-variant flex flex-col gap-space-md shadow-sm">
             <div className="flex items-center justify-between border-b-2 border-outline-variant pb-space-sm">
               <span className="font-label-md text-label-md text-on-surface-variant uppercase font-bold">
                 NBTC Protocol Tracker
@@ -532,7 +532,7 @@ export default function DonorPage() {
           </section>
 
           {/* Self-Reporting Deferral (col-span-6) */}
-          <section className="md:col-span-6 bg-surface-container-lowest p-space-lg rounded-xl border-2 border-outline-variant flex flex-col gap-space-md shadow-sm">
+          <section className="md:col-span-6 bg-surface-container-lowest p-4 md:p-space-lg rounded-xl border-2 border-outline-variant flex flex-col gap-space-md shadow-sm">
             <div className="flex items-center justify-between border-b-2 border-outline-variant pb-space-sm">
               <span className="font-label-md text-label-md text-on-surface-variant uppercase font-bold">
                 Medical Self-Screening
@@ -558,7 +558,7 @@ export default function DonorPage() {
                     key={opt.key}
                     type="button"
                     onClick={() => handleToggleDeferral(opt.key)}
-                    className={`p-3 rounded-lg border-2 text-left text-sm font-bold transition-colors cursor-pointer ${
+                    className={`min-h-[48px] p-3 rounded-lg border-2 text-left text-sm font-bold transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-tertiary bg-tertiary-fixed text-on-tertiary-fixed'
                         : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container-high'

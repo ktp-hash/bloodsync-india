@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
@@ -24,6 +24,7 @@ interface DonorDirectoryItem {
 
 export default function DonorLoginPage() {
   const router = useRouter()
+  const signInSubmitRef = useRef<HTMLButtonElement | null>(null)
 
   const [activeTab, setActiveTab] = useState<'signin' | 'register'>('signin')
 
@@ -120,6 +121,11 @@ export default function DonorLoginPage() {
     setStatusMessage(
       `Selected ${donor.full_name} (${donor.blood_group}, ${donor.city}). Click "VERIFY OTP & SIGN IN →" below.`
     )
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setTimeout(() => {
+        signInSubmitRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 100)
+    }
   }
 
   // Tab 1 Submit: Sign In Existing Donor
@@ -309,23 +315,23 @@ export default function DonorLoginPage() {
   }
 
   return (
-    <div className="min-h-[80vh] max-w-3xl mx-auto px-6 py-space-xl flex flex-col gap-5">
+    <div className="min-h-[80vh] max-w-3xl mx-auto px-3 md:px-6 py-6 md:py-space-xl flex flex-col gap-5 overflow-x-hidden">
       {/* Persistent Exit Button */}
       <Link
         href="/"
-        className="h-12 px-5 w-fit bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md font-bold flex items-center gap-2 transition-colors"
+        className="h-12 px-5 w-full md:w-fit bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md font-bold flex items-center justify-center md:justify-start gap-2 transition-colors"
       >
         <span>← Back to Blood Search</span>
       </Link>
 
-      <div className="bg-surface-container-lowest border-2 border-outline-variant rounded-2xl p-6 sm:p-10 shadow-md flex flex-col gap-6">
+      <div className="bg-surface-container-lowest border-2 border-outline-variant rounded-2xl p-4 sm:p-6 md:p-10 shadow-md flex flex-col gap-6">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-fixed border-2 border-secondary w-fit font-bold">
           <span className="material-symbols-outlined text-[20px]">volunteer_activism</span>
           <span>VOLUNTARY DONOR PORTAL (+91 MOBILE OTP)</span>
         </div>
 
         {/* Two Equal-Sized 54px Tabs: Donor Sign In vs Register as New Donor */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tablist">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3" role="tablist">
           <button
             type="button"
             role="tab"
@@ -431,6 +437,7 @@ export default function DonorLoginPage() {
               </div>
 
               <button
+                ref={signInSubmitRef}
                 type="submit"
                 disabled={isSubmitting}
                 className="h-[54px] w-full bg-primary-container hover:bg-primary text-on-primary border-2 border-primary rounded-xl font-title-md text-title-md font-extrabold cursor-pointer transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-70"
@@ -459,7 +466,7 @@ export default function DonorLoginPage() {
                   No verified donors registered yet. Switch to &quot;Register as New Donor&quot; above!
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[360px] overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[360px] overflow-y-auto pr-1">
                   {donorDirectory.map((donor) => (
                     <button
                       key={donor.user_id}

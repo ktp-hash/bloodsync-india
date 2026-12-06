@@ -224,6 +224,8 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
       const targetPath = isCentre
         ? `/requests/${insertedReq.id}?type=centre`
         : `/requests/${insertedReq.id}?type=broadcast`
+      localStorage.setItem('bloodsync_active_request_id', insertedReq.id)
+      localStorage.setItem('bloodsync_active_request_code', insertedReq.request_code)
       localStorage.setItem('bloodsync_last_request_path', targetPath)
 
       setIsSubmitting(false)

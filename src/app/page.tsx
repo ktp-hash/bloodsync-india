@@ -217,52 +217,47 @@ export default function SearchPage() {
     fetchLiveResults()
   }, [fetchLiveResults])
 
-  // Check if logged-in patient has ongoing active requests (pending or accepted)
+  // Only show My Active Request banner for requests initiated in this browser session (localStorage)
   useEffect(() => {
     async function loadActiveRequests() {
       try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser()
-
-        if (user) {
-          const { data } = await supabase
-            .from('emergency_requests')
-            .select('id, request_code, blood_group, component, hospital_name, status')
-            .eq('requester_id', user.id)
-            .in('status', ['pending', 'accepted', 'sms_dispatched', 'en_route'])
-            .order('created_at', { ascending: false })
-            .limit(3)
-
-          if (data && data.length > 0) {
-            setActiveRequests(data as ActivePatientRequest[])
-            return
-          }
+        const activeId = localStorage.getItem('bloodsync_active_request_id')
+        if (!activeId) {
+          setActiveRequests([])
+          return
         }
 
-        // Also check saved localStorage request path for preview continuity
-        const savedPath = localStorage.getItem('bloodsync_last_request_path')
-        if (savedPath && savedPath.startsWith('/requests/')) {
-          const rawId = savedPath.replace('/requests/', '').split('?')[0]
-          if (rawId && rawId !== 'latest') {
-            const { data: savedRow } = await supabase
-              .from('emergency_requests')
-              .select('id, request_code, blood_group, component, hospital_name, status')
-              .or(`id.eq.${rawId},request_code.eq.${rawId}`)
-              .in('status', ['pending', 'accepted', 'sms_dispatched', 'en_route'])
-              .maybeSingle()
+        const { data: savedRow } = await supabase
+          .from('emergency_requests')
+          .select('id, request_code, blood_group, component, hospital_name, status')
+          .eq('id', activeId)
+          .maybeSingle()
 
-            if (savedRow) {
-              setActiveRequests([savedRow as ActivePatientRequest])
-            }
-          }
+        if (
+          !savedRow ||
+          savedRow.status === 'fulfilled' ||
+          savedRow.status === 'cancelled' ||
+          savedRow.status === 'expired'
+        ) {
+          localStorage.removeItem('bloodsync_active_request_id')
+          localStorage.removeItem('bloodsync_active_request_code')
+          setActiveRequests([])
+          return
         }
+
+        setActiveRequests([savedRow as ActivePatientRequest])
       } catch {
         // Non-blocking
       }
     }
     loadActiveRequests()
   }, [])
+
+  const handleDismissActiveRequest = () => {
+    localStorage.removeItem('bloodsync_active_request_id')
+    localStorage.removeItem('bloodsync_active_request_code')
+    setActiveRequests([])
+  }
 
   const handleResetFilters = () => {
     setSelectedCity('Bengaluru')
@@ -299,12 +294,22 @@ export default function SearchPage() {
               </span>
             </div>
           </div>
-          <Link
-            href={`/requests/${activeRequests[0].id}`}
-            className="h-12 px-5 bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary rounded-lg font-title-md text-title-md font-bold flex items-center justify-center gap-2 border-2 border-secondary shrink-0 transition-colors"
-          >
-            <span>Track Live Request →</span>
-          </Link>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            <Link
+              href={`/requests/${activeRequests[0].id}`}
+              className="h-12 px-5 bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary rounded-lg font-title-md text-title-md font-bold flex items-center justify-center gap-2 border-2 border-secondary shrink-0 transition-colors"
+            >
+              <span>Track Live Request →</span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleDismissActiveRequest}
+              className="h-12 px-4 bg-white hover:bg-surface-container-high text-on-surface rounded-lg font-title-md text-[18px] font-bold flex items-center justify-center gap-1.5 border-2 border-[#CBD5E1] shrink-0 transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[20px]">close</span>
+              <span>Dismiss / Clear</span>
+            </button>
+          </div>
         </div>
       )}
 

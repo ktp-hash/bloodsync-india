@@ -88,6 +88,13 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
       setRequestRow(row)
       setNotFound(false)
       localStorage.setItem('bloodsync_last_request_path', `/requests/${row.id}`)
+      if (
+        (row.status === 'fulfilled' || row.status === 'cancelled' || row.status === 'expired') &&
+        localStorage.getItem('bloodsync_active_request_id') === row.id
+      ) {
+        localStorage.removeItem('bloodsync_active_request_id')
+        localStorage.removeItem('bloodsync_active_request_code')
+      }
 
       // Fetch Blood Centre details if accepted_centre_id is set
       if (row.accepted_centre_id) {

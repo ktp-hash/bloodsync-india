@@ -85,6 +85,27 @@ export default function SearchPage() {
   const [activeRequests, setActiveRequests] = useState<ActivePatientRequest[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [fetchError, setFetchError] = useState<string | null>(null)
+  const [showMobileJumpBar, setShowMobileJumpBar] = useState(false)
+
+  const scrollToResultsOnMobile = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setTimeout(() => {
+        document.getElementById('verified-centres-results')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+      }, 150)
+    }
+  }, [])
+
+  const scrollToFiltersOnMobile = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      document.getElementById('search-filters-top')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }
+  }, [])
 
   const selectedComponentLabel =
     BLOOD_COMPONENTS.find((c) => c.value === selectedComponent)?.label || 'Blood Component'
@@ -217,6 +238,31 @@ export default function SearchPage() {
     fetchLiveResults()
   }, [fetchLiveResults])
 
+  // Track whether #verified-centres-results is below the fold on mobile (< 768px)
+  useEffect(() => {
+    const updateJumpVisibility = () => {
+      if (window.innerWidth >= 768) {
+        setShowMobileJumpBar(false)
+        return
+      }
+      const el = document.getElementById('verified-centres-results')
+      if (!el) {
+        setShowMobileJumpBar(false)
+        return
+      }
+      const rect = el.getBoundingClientRect()
+      setShowMobileJumpBar(rect.top > window.innerHeight - 60)
+    }
+
+    updateJumpVisibility()
+    window.addEventListener('scroll', updateJumpVisibility, { passive: true })
+    window.addEventListener('resize', updateJumpVisibility)
+    return () => {
+      window.removeEventListener('scroll', updateJumpVisibility)
+      window.removeEventListener('resize', updateJumpVisibility)
+    }
+  }, [liveCentres.length, isLoading, activeRequests.length])
+
   // Only show My Active Request banner for requests initiated in this browser session (localStorage)
   useEffect(() => {
     async function loadActiveRequests() {
@@ -276,7 +322,38 @@ export default function SearchPage() {
   const isCriticalShortage = totalUnits === 0
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-space-lg flex flex-col gap-space-md">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 md:py-space-lg flex flex-col gap-space-md">
+      {/* Mobile-Only Concise Subtitle & 3 Quick Role Pills (< 768px) */}
+      <div className="md:hidden flex flex-col gap-3">
+        <p className="text-[18px] leading-snug text-on-surface-variant font-semibold">
+          Real-time verified blood bank stock &amp; emergency donor dispatch across India.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              scrollToFiltersOnMobile()
+              document.getElementById('city-select')?.focus()
+            }}
+            className="h-12 flex-1 min-w-[104px] px-3 bg-primary-container hover:bg-primary text-on-primary border-2 border-primary rounded-xl text-[18px] font-bold flex items-center justify-center whitespace-nowrap cursor-pointer"
+          >
+            Find Blood
+          </button>
+          <Link
+            href="/donor/login"
+            className="h-12 flex-1 min-w-[120px] px-3 bg-white hover:bg-surface-container-low text-secondary border-2 border-secondary rounded-xl text-[18px] font-bold flex items-center justify-center whitespace-nowrap"
+          >
+            Donate Blood
+          </Link>
+          <Link
+            href="/admin/login"
+            className="h-12 flex-1 min-w-[128px] px-3 bg-white hover:bg-surface-container-low text-on-surface border-2 border-[#CBD5E1] rounded-xl text-[18px] font-bold flex items-center justify-center whitespace-nowrap"
+          >
+            Hospital Desk
+          </Link>
+        </div>
+      </div>
+
       {/* My Active Requests Quick-Access Banner */}
       {activeRequests.length > 0 && (
         <div className="bg-secondary-container border-2 border-secondary rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
@@ -315,7 +392,10 @@ export default function SearchPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter w-full items-start">
         {/* Sticky Filter Sidebar (col-span-4) */}
-        <aside className="lg:col-span-4 bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-4 sm:p-space-lg flex flex-col gap-5 sm:gap-space-lg shadow-sm">
+        <aside
+          id="search-filters-top"
+          className="scroll-mt-24 lg:col-span-4 bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-4 sm:p-space-lg flex flex-col gap-5 sm:gap-space-lg shadow-sm"
+        >
           <div className="flex items-center justify-between gap-2 border-b-2 border-outline-variant pb-space-sm">
             <h2 className="font-title-lg text-title-lg text-on-surface font-extrabold whitespace-nowrap">
               Search Filters
@@ -335,7 +415,10 @@ export default function SearchPage() {
               <select
                 id="city-select"
                 value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value as 'Bengaluru' | 'Mumbai')}
+                onChange={(e) => {
+                  setSelectedCity(e.target.value as 'Bengaluru' | 'Mumbai')
+                  scrollToResultsOnMobile()
+                }}
                 className="w-full h-[54px] px-space-md bg-surface-container-lowest border-2 border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface appearance-none focus:outline-none focus:border-primary font-bold cursor-pointer"
               >
                 <option value="Bengaluru">Bengaluru (Karnataka)</option>
@@ -359,7 +442,10 @@ export default function SearchPage() {
                   <button
                     key={group}
                     type="button"
-                    onClick={() => setSelectedGroup(group)}
+                    onClick={() => {
+                      setSelectedGroup(group)
+                      scrollToResultsOnMobile()
+                    }}
                     className={`h-12 sm:h-[54px] rounded-lg border-2 font-title-md text-title-md transition-colors cursor-pointer font-bold ${isSelected
                         ? 'border-primary bg-primary-container text-on-primary font-black shadow-sm'
                         : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
@@ -452,16 +538,28 @@ export default function SearchPage() {
         {/* Results Panel (col-span-8) */}
         <section className="lg:col-span-8 flex flex-col gap-space-md">
           {/* Header Summary Card */}
-          <div className="flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-lowest border-2 border-outline-variant rounded-xl px-space-lg py-space-md shadow-sm">
+          <div
+            id="verified-centres-results"
+            className="scroll-mt-24 flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-lowest border-2 border-outline-variant rounded-xl px-space-lg py-space-md shadow-sm"
+          >
             <div className="flex items-center gap-space-sm">
               <span className="material-symbols-outlined text-primary text-[24px]">local_hospital</span>
               <h1 className="font-title-lg text-title-lg text-on-surface font-extrabold">
                 Showing <span className="tabular-nums">{liveCentres.length}</span> Verified Centres in {selectedCity} (within <span className="tabular-nums">{selectedRadius} km</span>)
               </h1>
             </div>
-            <span className="font-label-md text-label-md text-on-surface-variant tabular-nums font-bold">
-              Total {selectedGroup} Units: <strong className={isCriticalShortage ? 'text-primary' : 'text-secondary'}>{totalUnits} Units</strong>
-            </span>
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between">
+              <span className="font-label-md text-label-md text-on-surface-variant tabular-nums font-bold">
+                Total {selectedGroup} Units: <strong className={isCriticalShortage ? 'text-primary' : 'text-secondary'}>{totalUnits} Units</strong>
+              </span>
+              <button
+                type="button"
+                onClick={scrollToFiltersOnMobile}
+                className="md:hidden h-12 px-4 bg-white hover:bg-surface-container-low text-on-surface border-2 border-[#CBD5E1] rounded-lg text-[18px] font-bold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                ↑ Change Filters
+              </button>
+            </div>
           </div>
 
           {/* Unexpected Error Banner (if any) */}
@@ -670,6 +768,24 @@ export default function SearchPage() {
           </div>
         </section>
       </div>
+
+      {/* Mobile-Only Sticky Bottom Jump Bar (< 768px) */}
+      {showMobileJumpBar && !isOtpOpen && (
+        <button
+          type="button"
+          onClick={() => {
+            document.getElementById('verified-centres-results')?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            })
+          }}
+          className="md:hidden fixed bottom-3 left-3 right-3 z-40 h-[52px] px-4 bg-primary-container hover:bg-primary text-on-primary border-2 border-primary rounded-xl text-[18px] font-extrabold shadow-xl flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>
+            View {liveCentres.length} Verified Centre{liveCentres.length === 1 ? '' : 's'} ({selectedGroup}) ↓
+          </span>
+        </button>
+      )}
 
       {/* Just-in-Time OTP Modal */}
       <OtpVerificationModal

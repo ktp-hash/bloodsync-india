@@ -16,6 +16,7 @@ export const Header: React.FC = () => {
   const [userSession, setUserSession] = useState<ActiveUserSession | null>(null)
   const [lastRequestPath, setLastRequestPath] = useState('/requests/latest')
   const [isSigningOut, setIsSigningOut] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const syncSession = useCallback(async () => {
     const savedReq = localStorage.getItem('bloodsync_last_request_path')
@@ -67,8 +68,24 @@ export const Header: React.FC = () => {
     }
   }, [pathname, syncSession])
 
+  useEffect(() => {
+    setIsMobileMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleEsc)
+    return () => window.removeEventListener('keydown', handleEsc)
+  }, [isMobileMenuOpen])
+
   const handleSignOut = async () => {
     setIsSigningOut(true)
+    setIsMobileMenuOpen(false)
     try {
       const wasInstitutional =
         userSession?.role === 'admin' || userSession?.role === 'blood_centre'
@@ -87,11 +104,11 @@ export const Header: React.FC = () => {
   }
 
   const navLinks = [
-    { name: 'Search Blood', path: '/' },
-    { name: 'Request Tracker', path: lastRequestPath, matchPrefix: '/requests' },
-    { name: 'Donor Portal', path: '/donor' },
-    { name: 'Centre Portal', path: '/centre' },
-    { name: 'Admin CDSCO', path: '/admin' },
+    { name: 'Search Blood', path: '/', icon: 'search' },
+    { name: 'Request Tracker', path: lastRequestPath, matchPrefix: '/requests', icon: 'track_changes' },
+    { name: 'Donor Portal', path: '/donor', icon: 'volunteer_activism' },
+    { name: 'Centre Portal', path: '/centre', icon: 'local_hospital' },
+    { name: 'Admin CDSCO', path: '/admin', icon: 'shield_person' },
   ]
 
   const getRoleBadge = (role: string) => {
@@ -123,21 +140,28 @@ export const Header: React.FC = () => {
     }
   }
 
+  const isInstitutionalStaff =
+    userSession?.role === 'admin' || userSession?.role === 'blood_centre'
+  const isAdmin = userSession?.role === 'admin'
+
   return (
-    <header className="fixed top-0 w-full z-50 bg-surface-container-lowest border-b-2 border-outline-variant">
-      <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
+    <header className="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest border-b-2 border-outline-variant">
+      <div className="min-h-20 max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
         {/* Brand / Logo */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
-          <div className="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-black text-2xl shadow-sm">
+        <Link
+          href="/"
+          className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink"
+        >
+          <div className="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-black text-2xl shadow-sm shrink-0">
             🩸
           </div>
-          <span className="font-headline-sm text-headline-sm text-on-surface tracking-tight font-extrabold whitespace-nowrap">
+          <span className="text-[20px] sm:text-[22px] lg:font-headline-sm lg:text-headline-sm text-on-surface tracking-tight font-extrabold truncate">
             BloodSync India
           </span>
         </Link>
 
-        {/* Navigation (single line) */}
-        <nav className="hidden lg:flex items-center gap-1.5 whitespace-nowrap">
+        {/* Desktop Navigation (md:flex) */}
+        <nav className="hidden md:flex items-center flex-wrap gap-1 lg:gap-1.5">
           {navLinks.map((link) => {
             const prefix = 'matchPrefix' in link && link.matchPrefix ? link.matchPrefix : link.path
             const isActive = pathname === link.path || (prefix !== '/' && pathname.startsWith(prefix))
@@ -146,7 +170,7 @@ export const Header: React.FC = () => {
                 key={link.path}
                 href={link.path}
                 prefetch={link.path === '/' ? undefined : false}
-                className={`px-3 py-2 font-label-md text-label-md rounded-lg transition-colors border-2 whitespace-nowrap ${
+                className={`px-2.5 lg:px-3 py-2 text-[16px] lg:font-label-md lg:text-label-md rounded-lg transition-colors border-2 whitespace-nowrap ${
                   isActive
                     ? 'bg-primary-container text-on-primary border-primary font-bold shadow-sm'
                     : 'text-on-surface-variant hover:bg-surface-container-low border-transparent hover:border-outline-variant font-semibold'
@@ -158,8 +182,8 @@ export const Header: React.FC = () => {
           })}
         </nav>
 
-        {/* Location & Universal Session Controls */}
-        <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+        {/* Desktop Location & Universal Session Controls */}
+        <div className="hidden md:flex items-center gap-2 shrink-0 whitespace-nowrap">
           <div className="hidden xl:flex items-center gap-1.5 px-3 py-2 bg-surface-container-low border-2 border-outline-variant rounded-lg whitespace-nowrap">
             <span className="material-symbols-outlined text-primary text-[18px]">location_on</span>
             <span className="font-label-lg text-label-lg text-on-surface tabular-nums font-bold">
@@ -195,14 +219,173 @@ export const Header: React.FC = () => {
           ) : (
             <Link
               href="/admin/login"
-              className="h-12 px-4 bg-surface-container-lowest hover:bg-surface-container-low border-2 border-primary text-primary rounded-lg flex items-center gap-1.5 font-label-lg text-label-lg font-extrabold transition-colors shadow-sm whitespace-nowrap"
+              className="h-12 px-3 lg:px-4 bg-surface-container-lowest hover:bg-surface-container-low border-2 border-primary text-primary rounded-lg flex items-center gap-1.5 text-[16px] lg:font-label-lg lg:text-label-lg font-extrabold transition-colors shadow-sm whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[20px]">lock</span>
               <span>Hospital / Admin Login</span>
             </Link>
           )}
         </div>
+
+        {/* Mobile 48px+ Menu Toggle (< 768px) */}
+        <button
+          type="button"
+          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-nav-drawer"
+          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          className="md:hidden h-12 min-w-[48px] px-3.5 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl text-[18px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <span className="material-symbols-outlined text-[24px]">
+            {isMobileMenuOpen ? 'close' : 'menu'}
+          </span>
+          <span>{isMobileMenuOpen ? 'Close' : 'Menu'}</span>
+        </button>
       </div>
+
+      {/* Mobile Full-Width Navigation Drawer (< 768px) */}
+      {isMobileMenuOpen && (
+        <nav
+          id="mobile-nav-drawer"
+          aria-label="Mobile navigation"
+          className="md:hidden w-full bg-surface-container-lowest border-t-2 border-b-2 border-outline-variant px-4 py-5 flex flex-col gap-3 shadow-xl max-h-[calc(100vh-5rem)] overflow-y-auto"
+        >
+          {userSession && (
+            <div className="p-3.5 bg-surface-container-low border-2 border-outline-variant rounded-xl flex items-center justify-between gap-2">
+              <div className="min-w-0 flex flex-col">
+                <span className="text-xs font-extrabold uppercase tracking-wide text-on-surface-variant">
+                  Signed In
+                </span>
+                <span className="text-[18px] font-extrabold text-on-surface truncate">
+                  {userSession.email || userSession.name}
+                </span>
+              </div>
+              {(() => {
+                const badge = getRoleBadge(userSession.role)
+                return (
+                  <span
+                    className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-extrabold uppercase tracking-wide flex items-center gap-1 shrink-0 ${badge.classes}`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">{badge.icon}</span>
+                    <span>{badge.label}</span>
+                  </span>
+                )
+              })()}
+            </div>
+          )}
+
+          <Link
+            href="/"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className={`min-h-[52px] px-4 py-3 rounded-xl border-2 text-[18px] font-bold flex items-center justify-between transition-colors ${
+              pathname === '/'
+                ? 'bg-primary-container text-on-primary border-primary'
+                : 'bg-surface-container-low text-on-surface border-outline-variant hover:border-primary'
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[22px]">search</span>
+              <span>Search Blood</span>
+            </span>
+            <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+          </Link>
+
+          <Link
+            href={lastRequestPath}
+            onClick={() => setIsMobileMenuOpen(false)}
+            className={`min-h-[52px] px-4 py-3 rounded-xl border-2 text-[18px] font-bold flex items-center justify-between transition-colors ${
+              pathname.startsWith('/requests')
+                ? 'bg-primary-container text-on-primary border-primary'
+                : 'bg-surface-container-low text-on-surface border-outline-variant hover:border-primary'
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[22px]">track_changes</span>
+              <span>Request Tracker</span>
+            </span>
+            <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+          </Link>
+
+          <Link
+            href="/donor"
+            prefetch={false}
+            onClick={() => setIsMobileMenuOpen(false)}
+            className={`min-h-[52px] px-4 py-3 rounded-xl border-2 text-[18px] font-bold flex items-center justify-between transition-colors ${
+              pathname.startsWith('/donor')
+                ? 'bg-primary-container text-on-primary border-primary'
+                : 'bg-surface-container-low text-on-surface border-outline-variant hover:border-primary'
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[22px]">volunteer_activism</span>
+              <span>Donor Portal</span>
+            </span>
+            <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+          </Link>
+
+          {isInstitutionalStaff && (
+            <Link
+              href="/centre"
+              prefetch={false}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`min-h-[52px] px-4 py-3 rounded-xl border-2 text-[18px] font-bold flex items-center justify-between transition-colors ${
+                pathname.startsWith('/centre')
+                  ? 'bg-primary-container text-on-primary border-primary'
+                  : 'bg-surface-container-low text-on-surface border-outline-variant hover:border-primary'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-[22px]">local_hospital</span>
+                <span>Centre Portal</span>
+              </span>
+              <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+            </Link>
+          )}
+
+          {isAdmin && (
+            <Link
+              href="/admin"
+              prefetch={false}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`min-h-[52px] px-4 py-3 rounded-xl border-2 text-[18px] font-bold flex items-center justify-between transition-colors ${
+                pathname === '/admin'
+                  ? 'bg-primary-container text-on-primary border-primary'
+                  : 'bg-surface-container-low text-on-surface border-outline-variant hover:border-primary'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-[22px]">shield_person</span>
+                <span>Admin CDSCO</span>
+              </span>
+              <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+            </Link>
+          )}
+
+          {userSession ? (
+            <button
+              type="button"
+              disabled={isSigningOut}
+              onClick={handleSignOut}
+              className="min-h-[52px] w-full px-4 py-3 bg-primary-container hover:bg-primary text-on-primary border-2 border-primary rounded-xl text-[18px] font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-[22px]">logout</span>
+              <span>{isSigningOut ? 'Signing Out...' : 'Sign Out'}</span>
+            </button>
+          ) : (
+            <Link
+              href="/admin/login"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="min-h-[52px] px-4 py-3 bg-surface-container-lowest hover:bg-surface-container-low text-primary border-2 border-primary rounded-xl text-[18px] font-extrabold flex items-center justify-between transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-[22px]">lock</span>
+                <span>Hospital / Admin Login</span>
+              </span>
+              <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+            </Link>
+          )}
+        </nav>
+      )}
     </header>
   )
 }

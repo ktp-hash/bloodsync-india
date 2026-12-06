@@ -9,6 +9,7 @@
     background-color: #F8FAFC;
     font-size: 18px; /* 18px base typography per Solid Clinical WCAG AAA */
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
 
   body {
@@ -17,6 +18,7 @@
     min-height: 100vh;
     background-color: #F8FAFC;
     color: #090D16;
+    overflow-x: hidden;
   }
 
   /* Larger Text Size Mode (135% scale: 24.3px from 18px base) */

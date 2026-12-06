@@ -311,13 +311,13 @@ export default function SearchPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter w-full items-start">
         {/* Sticky Filter Sidebar (col-span-4) */}
         <aside className="lg:col-span-4 bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-lg shadow-sm">
-          <div className="flex items-center justify-between border-b-2 border-outline-variant pb-space-sm">
+          <div className="flex items-center justify-between gap-2 border-b-2 border-outline-variant pb-space-sm">
             <h2 className="font-title-lg text-title-lg text-on-surface font-extrabold">
               Search Filters
             </h2>
-            <span className="font-label-md text-label-md text-secondary uppercase tracking-wide font-extrabold flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
-              ● LIVE STOCK
+            <span className="font-label-md text-label-md text-secondary uppercase tracking-wide font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse shrink-0"></span>
+              <span>● LIVE STOCK</span>
             </span>
           </div>
 

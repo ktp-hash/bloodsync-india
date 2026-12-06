@@ -324,7 +324,7 @@ export default function DonorLoginPage() {
         <span>← Back to Blood Search</span>
       </Link>
 
-      <div className="bg-surface-container-lowest border-2 border-outline-variant rounded-2xl p-4 sm:p-6 md:p-10 shadow-md flex flex-col gap-6">
+      <div className="bg-surface-container-lowest border-2 border-outline-variant rounded-2xl p-4 sm:p-6 md:p-10 shadow-md flex flex-col gap-6 max-md:p-4 max-md:gap-3">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-fixed border-2 border-secondary w-fit font-bold">
           <span className="material-symbols-outlined text-[20px]">volunteer_activism</span>
           <span>VOLUNTARY DONOR PORTAL (+91 MOBILE OTP)</span>
@@ -385,21 +385,21 @@ export default function DonorLoginPage() {
 
         {activeTab === 'signin' ? (
           <>
-            <div className="border-b-2 border-outline-variant pb-4">
-              <h1 className="font-headline-md text-headline-md text-on-surface font-extrabold">
+            <div className="border-b-2 border-outline-variant pb-4 max-md:pb-3">
+              <h1 className="font-headline-md text-headline-md max-md:text-xl text-on-surface font-extrabold">
                 Donor Sign In
               </h1>
-              <p className="font-body-lg text-body-lg text-on-surface-variant mt-1">
+              <p className="font-body-lg text-body-lg max-md:text-[16px] text-on-surface-variant mt-1">
                 Sign in with your registered +91 mobile number to open your live Voluntary Donor Dashboard.
               </p>
             </div>
 
-            <form onSubmit={handleSignInSubmit} className="flex flex-col gap-5">
+            <form onSubmit={handleSignInSubmit} className="flex flex-col gap-5 max-md:gap-3">
               <div>
-                <label htmlFor="donor-signin-phone" className="block font-title-md text-title-md font-bold text-on-surface mb-1.5">
+                <label htmlFor="donor-signin-phone" className="block font-title-md text-title-md max-md:text-[16px] font-bold text-on-surface mb-1.5">
                   🇮🇳 Registered Mobile Number (+91)
                 </label>
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 max-md:gap-2">
                   <input
                     id="donor-signin-phone"
                     type="tel"
@@ -407,12 +407,12 @@ export default function DonorLoginPage() {
                     value={signInPhone}
                     onChange={(e) => setSignInPhone(e.target.value)}
                     placeholder="+91 98450 72190"
-                    className="flex-1 h-14 px-4 rounded-xl bg-surface-container-low border-2 border-outline-variant font-headline-sm text-headline-sm tabular-nums font-bold"
+                    className="flex-1 h-14 max-md:h-12 px-4 rounded-xl bg-surface-container-low border-2 border-outline-variant font-headline-sm text-headline-sm max-md:text-[17px] tabular-nums font-bold"
                   />
                   <button
                     type="button"
                     onClick={() => handleSendOtp(signInPhone, false)}
-                    className="h-14 px-5 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md font-bold cursor-pointer shrink-0"
+                    className="h-14 max-md:h-12 px-5 bg-surface-container-low hover:bg-surface-container-high text-on-surface border-2 border-outline-variant rounded-xl font-title-md text-title-md max-md:text-[17px] font-bold cursor-pointer shrink-0"
                   >
                     {signInOtpSent ? 'Resend OTP' : 'Send OTP'}
                   </button>
@@ -420,7 +420,7 @@ export default function DonorLoginPage() {
               </div>
 
               <div>
-                <label htmlFor="donor-signin-otp" className="block font-title-md text-title-md font-bold text-on-surface mb-1.5">
+                <label htmlFor="donor-signin-otp" className="block font-title-md text-title-md max-md:text-[16px] font-bold text-on-surface mb-1.5">
                   Enter 6-Digit Verification OTP (Preview: 123456)
                 </label>
                 <input
@@ -432,7 +432,7 @@ export default function DonorLoginPage() {
                   value={signInOtp}
                   onChange={(e) => setSignInOtp(e.target.value.replace(/\D/g, ''))}
                   placeholder="123456"
-                  className="w-full h-14 px-4 rounded-xl bg-surface-container-low border-2 border-outline-variant font-headline-sm text-headline-sm tabular-nums font-black tracking-widest"
+                  className="w-full h-14 max-md:h-12 px-4 rounded-xl bg-surface-container-low border-2 border-outline-variant font-headline-sm text-headline-sm max-md:text-[17px] tabular-nums font-black tracking-widest"
                 />
               </div>
 

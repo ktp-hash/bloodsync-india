@@ -14,14 +14,16 @@ interface ActiveUserSession {
 export const Header: React.FC = () => {
   const pathname = usePathname()
   const [userSession, setUserSession] = useState<ActiveUserSession | null>(null)
-  const [lastRequestPath, setLastRequestPath] = useState('/requests/latest')
+  const [lastRequestPath, setLastRequestPath] = useState('/requests')
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const syncSession = useCallback(async () => {
-    const savedReq = localStorage.getItem('bloodsync_last_request_path')
-    if (savedReq) {
-      setLastRequestPath(savedReq)
+    const activeReqId = localStorage.getItem('bloodsync_active_request_id')
+    if (activeReqId) {
+      setLastRequestPath(`/requests/${activeReqId}`)
+    } else {
+      setLastRequestPath('/requests')
     }
 
     try {

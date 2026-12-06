@@ -55,12 +55,16 @@ export default function AdminVerificationPage() {
   const checkAuthAndLoad = useCallback(async () => {
     setIsLoading(true)
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      const authResult = await Promise.race([
+        supabase.auth.getUser(),
+        new Promise<{ data: { user: null } }>((resolve) =>
+          setTimeout(() => resolve({ data: { user: null } }), 3000)
+        ),
+      ])
+      const user = authResult?.data?.user || null
 
       if (!user) {
-        router.push('/admin/login?redirect=/admin')
+        router.replace('/admin/login?redirect=/admin')
         return
       }
 
@@ -72,7 +76,7 @@ export default function AdminVerificationPage() {
 
       const role = profile?.role || (user.user_metadata?.role as string) || null
       if (role !== 'admin') {
-        router.push('/admin/login')
+        router.replace('/admin/login')
         return
       }
 
@@ -113,7 +117,15 @@ export default function AdminVerificationPage() {
   }, [router])
 
   useEffect(() => {
-    checkAuthAndLoad()
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false)
+    }, 3000)
+
+    checkAuthAndLoad().finally(() => {
+      clearTimeout(safetyTimer)
+    })
+
+    return () => clearTimeout(safetyTimer)
   }, [checkAuthAndLoad])
 
   const handleSignOut = async () => {
@@ -182,6 +194,27 @@ export default function AdminVerificationPage() {
     }
     return c.verification_status === activeFilter
   })
+
+  if (!isLoading && !staffSession) {
+    return (
+      <div className="max-w-3xl mx-auto px-3 md:px-6 py-8 md:py-space-xl">
+        <div className="p-6 md:p-10 text-center bg-surface-container-lowest border-2 border-outline-variant rounded-xl flex flex-col items-center gap-4">
+          <h1 className="font-headline-sm max-md:text-xl text-on-surface font-extrabold">
+            System Admin Sign-In Required
+          </h1>
+          <p className="font-body-lg max-md:text-[17px] text-on-surface-variant font-medium">
+            Sign in with authorized CDSCO &amp; SBTC System Admin credentials to continue.
+          </p>
+          <Link
+            href="/admin/login?redirect=/admin"
+            className="h-12 px-6 bg-primary-container hover:bg-primary text-on-primary border-2 border-primary rounded-xl text-[18px] font-bold flex items-center justify-center"
+          >
+            Go to Institutional Login →
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 md:py-space-lg flex flex-col gap-5 md:gap-space-lg">

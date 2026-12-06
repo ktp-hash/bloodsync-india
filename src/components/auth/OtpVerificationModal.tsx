@@ -286,16 +286,16 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
         </div>
 
         {/* Modal Heading & Subtext */}
-        <div className="mb-6">
+        <div className="mb-6 max-md:mb-3">
           <h1
             id="otp-modal-title"
-            className="font-headline-md text-headline-md text-on-surface uppercase tracking-tight mb-2 font-extrabold"
+            className="font-headline-md text-headline-md max-md:text-xl max-md:leading-snug text-on-surface uppercase tracking-tight mb-2 font-extrabold"
           >
             {isCentre
               ? `RESERVE BLOOD AT ${requestDetails?.centreName?.toUpperCase() || 'BLOOD CENTRE'}`
               : `SEND EMERGENCY ALERT TO MATCHING ${requestDetails?.bloodGroup || ''} DONORS`}
           </h1>
-          <p className="font-body-lg text-body-lg text-on-surface-variant font-medium">
+          <p className="font-body-lg text-body-lg max-md:text-[16px] text-on-surface-variant font-medium">
             {isCentre
               ? 'Enter patient details and verify your mobile number to hold units at the hospital issue counter.'
               : 'You are requesting emergency blood as a patient or attendant. Verify your +91 number to alert nearby eligible donors.'}
@@ -308,7 +308,7 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5 max-md:space-y-3">
           {/* Patient Name Input */}
           <div>
             <label htmlFor="patient-name" className="block font-label-lg text-label-lg text-on-surface mb-1.5 font-bold">
@@ -398,9 +398,15 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
 
           {/* +91 Mobile Number Input */}
           <div>
-            <label htmlFor="phone-input" className="block font-label-lg text-label-lg text-on-surface mb-1.5 font-bold">
-              🇮🇳 Attendant Mobile Number (+91 E.164 Format)
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label htmlFor="phone-input" className="font-label-lg text-label-lg max-md:text-[16px] text-on-surface font-bold">
+                🇮🇳 Attendant Mobile Number (+91 E.164 Format)
+              </label>
+              <span className="md:hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-secondary-container text-on-secondary-fixed text-xs font-bold shrink-0">
+                <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                {isAlreadyLoggedIn ? 'Verified' : smsStatusText}
+              </span>
+            </div>
             <div className="relative flex items-center">
               <input
                 id="phone-input"
@@ -408,9 +414,9 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
                 required
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="w-full h-14 px-4 rounded-lg bg-surface-container-low text-on-surface font-headline-sm text-headline-sm tabular-nums focus:outline-none focus:bg-surface-container border-2 border-outline-variant font-bold"
+                className="w-full h-14 max-md:h-12 px-4 md:pr-32 rounded-lg bg-surface-container-low text-on-surface font-headline-sm text-headline-sm max-md:text-[17px] tabular-nums focus:outline-none focus:bg-surface-container border-2 border-outline-variant font-bold"
               />
-              <span className="absolute right-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container text-on-secondary-fixed font-label-md text-label-md font-bold">
+              <span className="hidden md:inline-flex absolute right-4 items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container text-on-secondary-fixed font-label-md text-label-md font-bold">
                 <span className="material-symbols-outlined text-[16px]">check_circle</span>
                 {isAlreadyLoggedIn ? 'Verified' : smsStatusText}
               </span>
@@ -420,8 +426,8 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
           {/* 6-Digit OTP (shown if not already logged in) */}
           {!isAlreadyLoggedIn && (
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="otp-0" className="font-label-lg text-label-lg text-on-surface font-bold">
+              <div className="flex max-md:flex-col max-md:items-start max-md:gap-1 items-center justify-between mb-1.5">
+                <label htmlFor="otp-0" className="font-label-lg text-label-lg max-md:text-[16px] text-on-surface font-bold">
                   Enter 6-Digit Mobile OTP (Preview Code: 123456)
                 </label>
                 <div className="flex items-center gap-2">
@@ -484,7 +490,7 @@ export const OtpVerificationModal: React.FC<OtpModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !dpdpConsent}
-              className={`w-full h-[54px] px-6 rounded-lg text-on-primary font-title-md text-title-md uppercase tracking-wide flex items-center justify-center gap-3 transition-colors cursor-pointer border-2 font-extrabold shadow-md ${
+              className={`w-full md:h-[54px] max-md:min-h-[52px] max-md:h-auto max-md:py-3 max-md:px-4 max-md:leading-snug max-md:whitespace-normal max-md:text-[16px] px-6 rounded-lg text-on-primary font-title-md text-title-md uppercase tracking-wide flex items-center justify-center gap-3 text-center transition-colors cursor-pointer border-2 font-extrabold shadow-md ${
                 isSubmitting
                   ? 'bg-secondary border-secondary cursor-not-allowed'
                   : 'bg-primary-container hover:bg-primary border-primary'

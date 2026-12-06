@@ -54,11 +54,17 @@ export default function DonorPage() {
 
   const fetchDonorState = useCallback(async () => {
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      const authResult = await Promise.race([
+        supabase.auth.getUser(),
+        new Promise<{ data: { user: null } }>((resolve) =>
+          setTimeout(() => resolve({ data: { user: null } }), 3000)
+        ),
+      ])
+      const user = authResult?.data?.user || null
 
       if (!user) {
+        setAuthUserId(null)
+        setDonorProfile(null)
         router.replace('/donor/login')
         return
       }
@@ -76,6 +82,8 @@ export default function DonorPage() {
         .maybeSingle()
 
       if (!dp) {
+        setAuthUserId(null)
+        setDonorProfile(null)
         router.replace('/donor/login')
         return
       }
@@ -113,7 +121,13 @@ export default function DonorPage() {
   }, [router])
 
   useEffect(() => {
-    fetchDonorState()
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false)
+    }, 3000)
+
+    fetchDonorState().finally(() => {
+      clearTimeout(safetyTimer)
+    })
 
     const channel = supabase
       .channel('donor_voluntary_feed')
@@ -131,6 +145,7 @@ export default function DonorPage() {
       .subscribe()
 
     return () => {
+      clearTimeout(safetyTimer)
       supabase.removeChannel(channel)
     }
   }, [fetchDonorState])
@@ -245,12 +260,47 @@ export default function DonorPage() {
     { key: 'dental_minor', label: 'Dental Procedure (24h - 6 months)' },
   ]
 
-  if (isLoading || !authUserId || !donorProfile) {
+  if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-6 py-space-xl">
-        <div className="p-10 text-center bg-surface-container-lowest border-2 border-outline-variant rounded-xl font-headline-sm font-bold flex flex-col items-center gap-3">
+      <div className="max-w-7xl mx-auto px-3 md:px-6 py-8 md:py-space-xl">
+        <div className="p-6 md:p-10 text-center bg-surface-container-lowest border-2 border-outline-variant rounded-xl font-headline-sm font-bold flex flex-col items-center gap-4">
           <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
           <span>Checking donor session...</span>
+          <Link
+            href="/donor/login"
+            className="h-12 px-5 bg-white hover:bg-surface-container-low text-primary border-2 border-primary rounded-xl text-[17px] font-bold flex items-center justify-center"
+          >
+            Go to Donor Login →
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (!authUserId || !donorProfile) {
+    return (
+      <div className="max-w-3xl mx-auto px-3 md:px-6 py-8 md:py-space-xl">
+        <div className="p-6 md:p-10 text-center bg-surface-container-lowest border-2 border-outline-variant rounded-xl flex flex-col items-center gap-4">
+          <h1 className="font-headline-sm max-md:text-xl text-on-surface font-extrabold">
+            Voluntary Donor Sign-In Required
+          </h1>
+          <p className="font-body-lg max-md:text-[17px] text-on-surface-variant font-medium">
+            Sign in with your +91 mobile OTP to open your Voluntary Donor Portal.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+            <Link
+              href="/donor/login"
+              className="h-12 px-6 bg-primary-container hover:bg-primary text-on-primary border-2 border-primary rounded-xl text-[18px] font-bold flex items-center justify-center"
+            >
+              Go to Donor Login →
+            </Link>
+            <Link
+              href="/"
+              className="h-12 px-6 bg-white hover:bg-surface-container-low text-on-surface border-2 border-[#CBD5E1] rounded-xl text-[18px] font-bold flex items-center justify-center"
+            >
+              ← Back to Blood Search
+            </Link>
+          </div>
         </div>
       </div>
     )

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { OtpVerificationModal } from '@/components/auth/OtpVerificationModal'
 import type { Database } from '@/types/database.types'
@@ -42,6 +43,7 @@ interface RevealedContact {
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export default function RequestTrackerPage({ params }: { params: { id: string } }) {
+  const router = useRouter()
   const rawId = decodeURIComponent(params.id || '')
 
   const [requestRow, setRequestRow] = useState<LiveRequestRow | null>(null)
@@ -66,14 +68,22 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
 
   const loadRequest = useCallback(async () => {
     try {
-      let query = supabase.from('emergency_requests').select('*')
+      let targetKey = rawId
+      if (!targetKey || targetKey === 'latest') {
+        const localActiveId = localStorage.getItem('bloodsync_active_request_id')
+        if (!localActiveId) {
+          setIsLoading(false)
+          router.replace('/requests')
+          return
+        }
+        targetKey = localActiveId
+      }
 
-      if (rawId === 'latest' || !rawId) {
-        query = query.order('created_at', { ascending: false }).limit(1)
-      } else if (UUID_REGEX.test(rawId)) {
-        query = query.eq('id', rawId)
+      let query = supabase.from('emergency_requests').select('*')
+      if (UUID_REGEX.test(targetKey)) {
+        query = query.eq('id', targetKey)
       } else {
-        query = query.eq('request_code', rawId)
+        query = query.eq('request_code', targetKey)
       }
 
       const { data, error } = await query.maybeSingle()
@@ -87,7 +97,6 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
       const row = data as LiveRequestRow
       setRequestRow(row)
       setNotFound(false)
-      localStorage.setItem('bloodsync_last_request_path', `/requests/${row.id}`)
       if (
         (row.status === 'fulfilled' || row.status === 'cancelled' || row.status === 'expired') &&
         localStorage.getItem('bloodsync_active_request_id') === row.id
@@ -110,17 +119,30 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
         setCentreInfo(null)
       }
 
-      // If in donor mode AND status === 'accepted' AND accepted_donor_id is set, reveal donor phone via RLS RPC
-      if (!row.accepted_centre_id && row.status === 'accepted' && row.accepted_donor_id) {
-        const { data: contacts, error: revErr } = await supabase.rpc('reveal_contacts', {
-          p_request: row.id,
-        })
-        if (!revErr && contacts && contacts.length > 0) {
-          setRevealedDonor(contacts[0] as RevealedContact)
-          setRevealError(null)
+      // If in donor mode AND accepted/en_route/fulfilled, resolve donor contact per DPDP Act 2023 rules
+      const isDonorAccepted =
+        !row.accepted_centre_id &&
+        (row.status === 'accepted' || row.status === 'en_route' || row.status === 'fulfilled')
+
+      if (isDonorAccepted) {
+        if (row.accepted_donor_id) {
+          const { data: contacts, error: revErr } = await supabase.rpc('reveal_contacts', {
+            p_request: row.id,
+          })
+          if (!revErr && contacts && contacts.length > 0) {
+            setRevealedDonor(contacts[0] as RevealedContact)
+            setRevealError(null)
+          } else {
+            setRevealedDonor(null)
+            setRevealError(
+              'Donor contact is protected under DPDP Act 2023. Verify the requester mobile number used to submit this alert or contact the hospital desk.'
+            )
+          }
         } else {
           setRevealedDonor(null)
-          setRevealError('Please verify your request mobile session to view the unmasked donor contact.')
+          setRevealError(
+            'Confirmed donor record could not be resolved yet. Please contact the hospital blood bank desk or start a new request.'
+          )
         }
       } else {
         setRevealedDonor(null)
@@ -131,7 +153,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
     } finally {
       setIsLoading(false)
     }
-  }, [rawId])
+  }, [rawId, router])
 
   useEffect(() => {
     loadRequest()
@@ -221,7 +243,7 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
     <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 md:py-space-lg">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
         {/* LEFT COLUMN (col-span-5) */}
-        <div className="lg:col-span-5 flex flex-col gap-space-md">
+        <div className="lg:col-span-5 flex flex-col gap-space-md max-md:space-y-3">
           {isCentreMode ? (
             <section
               className={`p-4 md:p-6 rounded-xl shadow-md border-2 flex flex-col gap-space-sm ${
@@ -235,10 +257,10 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                   CDSCO & SBTC Blood Centre Reservation
                 </span>
                 <span
-                  className={`w-3 h-3 rounded-full ${isDeclined ? 'bg-error' : 'bg-secondary'}`}
+                  className={`w-3 h-3 rounded-full shrink-0 ${isDeclined ? 'bg-error' : 'bg-secondary'}`}
                 ></span>
               </div>
-              <h1 className="font-headline-sm text-headline-sm tabular-nums flex items-center gap-space-xs font-extrabold leading-tight">
+              <h1 className="font-headline-sm text-headline-sm max-md:text-xl tabular-nums flex items-center gap-space-xs font-extrabold leading-tight">
                 <span className="material-symbols-outlined text-[28px]">
                   {isDeclined ? 'cancel' : 'verified'}
                 </span>
@@ -290,14 +312,14 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
               </div>
             </section>
           ) : (
-            <section className="bg-secondary-container text-on-secondary-fixed p-6 rounded-xl shadow-md border-2 border-secondary flex flex-col gap-space-sm">
+            <section className="bg-secondary-container text-on-secondary-fixed p-4 md:p-6 rounded-xl shadow-md border-2 border-secondary flex flex-col gap-space-sm">
               <div className="flex items-center justify-between gap-space-sm">
                 <span className="font-label-md text-label-md uppercase tracking-wider text-on-secondary-fixed-variant font-bold">
                   TRAI DLT Broadcast Confirmed
                 </span>
-                <span className="w-3 h-3 rounded-full bg-secondary"></span>
+                <span className="w-3 h-3 rounded-full bg-secondary shrink-0"></span>
               </div>
-              <h1 className="font-headline-sm text-headline-sm text-on-secondary-fixed tabular-nums flex items-center gap-space-xs font-extrabold">
+              <h1 className="font-headline-sm text-headline-sm max-md:text-xl text-on-secondary-fixed tabular-nums flex items-center gap-space-xs font-extrabold leading-tight">
                 <span className="material-symbols-outlined text-secondary text-[28px]">check_circle</span>
                 <span>✓ EMERGENCY SMS ALERTS DISPATCHED</span>
               </h1>
@@ -600,12 +622,12 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
           {/* ACCEPTED ACTION CARD */}
           {isAccepted && !isDeclined && (
             isCentreMode ? (
-              <div className="bg-secondary-container text-on-secondary-fixed p-space-md rounded-xl flex flex-col gap-space-sm border-2 border-secondary">
-                <div className="flex items-center justify-between gap-space-sm">
+              <div className="bg-secondary-container text-on-secondary-fixed p-4 md:p-space-md rounded-xl flex flex-col gap-space-sm border-2 border-secondary">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-space-sm">
                   <span className="font-label-md text-label-md uppercase tracking-wider text-on-secondary-fixed-variant font-bold">
                     Units Reserved — Ready for Pickup
                   </span>
-                  <span className="px-space-sm py-1 rounded-full bg-secondary text-on-secondary font-label-md text-label-md tabular-nums font-bold">
+                  <span className="px-3 py-1 rounded-full bg-secondary text-on-secondary font-label-md text-label-md tabular-nums font-bold whitespace-nowrap shrink-0 w-fit">
                     {requestRow.blood_group} • {requestRow.units_required} Units
                   </span>
                 </div>
@@ -664,12 +686,12 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                 </div>
               </div>
             ) : (
-              <div className="bg-secondary-container text-on-secondary-fixed p-space-md rounded-xl flex flex-col gap-space-sm border-2 border-secondary">
-                <div className="flex items-center justify-between gap-space-sm">
+              <div className="bg-secondary-container text-on-secondary-fixed p-4 md:p-space-md rounded-xl flex flex-col gap-space-sm border-2 border-secondary">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-space-sm">
                   <span className="font-label-md text-label-md uppercase tracking-wider text-on-secondary-fixed-variant font-bold">
                     Verified Donor Contact Unlocked (DPDP Act 2023 Consent)
                   </span>
-                  <span className="px-space-sm py-1 rounded-full bg-secondary text-on-secondary font-label-md text-label-md tabular-nums font-bold">
+                  <span className="px-3 py-1 rounded-full bg-secondary text-on-secondary font-label-md text-label-md tabular-nums font-bold whitespace-nowrap shrink-0 w-fit">
                     {requestRow.blood_group} • {requestRow.units_required} Units
                   </span>
                 </div>
@@ -709,8 +731,8 @@ export default function RequestTrackerPage({ params }: { params: { id: string } 
                     </div>
                   </>
                 ) : (
-                  <p className="font-body-md text-body-md font-bold text-on-secondary-fixed">
-                    {revealError || 'Fetching verified donor contact...'}
+                  <p className="font-body-md text-body-md max-md:text-[16px] font-bold text-on-secondary-fixed">
+                    {revealError || 'Verified donor contact unavailable. Please verify your requester session or contact the hospital desk.'}
                   </p>
                 )}
               </div>

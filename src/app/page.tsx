@@ -303,6 +303,7 @@ export default function SearchPage() {
     localStorage.removeItem('bloodsync_active_request_id')
     localStorage.removeItem('bloodsync_active_request_code')
     setActiveRequests([])
+    handleResetFilters()
   }
 
   const handleResetFilters = () => {
@@ -381,10 +382,10 @@ export default function SearchPage() {
             <button
               type="button"
               onClick={handleDismissActiveRequest}
-              className="h-12 px-4 bg-white hover:bg-surface-container-high text-on-surface rounded-lg font-title-md text-[18px] font-bold flex items-center justify-center gap-1.5 border-2 border-[#CBD5E1] shrink-0 transition-colors cursor-pointer"
+              className="h-12 px-4 bg-white hover:bg-surface-container-high text-on-surface rounded-lg font-title-md text-[18px] max-md:text-[17px] font-bold flex items-center justify-center gap-1.5 border-2 border-[#CBD5E1] shrink-0 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[20px]">close</span>
-              <span>Dismiss / Clear</span>
+              <span>Clear / New Search</span>
             </button>
           </div>
         </div>
@@ -540,11 +541,11 @@ export default function SearchPage() {
           {/* Header Summary Card */}
           <div
             id="verified-centres-results"
-            className="scroll-mt-24 flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-lowest border-2 border-outline-variant rounded-xl px-space-lg py-space-md shadow-sm"
+            className="scroll-mt-24 flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-lowest border-2 border-outline-variant rounded-xl px-space-lg py-space-md max-md:p-4 shadow-sm"
           >
             <div className="flex items-center gap-space-sm">
-              <span className="material-symbols-outlined text-primary text-[24px]">local_hospital</span>
-              <h1 className="font-title-lg text-title-lg text-on-surface font-extrabold">
+              <span className="material-symbols-outlined text-primary text-[24px] shrink-0">local_hospital</span>
+              <h1 className="font-title-lg text-title-lg max-md:text-[18px] text-on-surface font-extrabold leading-snug">
                 Showing <span className="tabular-nums">{liveCentres.length}</span> Verified Centres in {selectedCity} (within <span className="tabular-nums">{selectedRadius} km</span>)
               </h1>
             </div>
@@ -644,7 +645,7 @@ export default function SearchPage() {
               return (
                 <article
                   key={centre.centre_id}
-                  className="bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md shadow-sm"
+                  className="bg-surface-container-lowest border-2 border-outline-variant rounded-xl p-space-lg max-md:p-4 flex flex-col gap-space-md max-md:gap-3 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-space-sm">
                     <div className="flex flex-col gap-space-xs">

@@ -57,6 +57,24 @@ export const Header: React.FC = () => {
   }, [])
 
   useEffect(() => {
+    // Immediate optimistic hydration from local session while Supabase validates JWT
+    try {
+      const hasSbCookie = document.cookie.includes('sb-')
+      const cached = localStorage.getItem('bloodsync_session')
+      if (hasSbCookie && cached) {
+        const parsed = JSON.parse(cached) as Partial<ActiveUserSession>
+        if (parsed?.role && parsed?.email) {
+          setUserSession({
+            role: parsed.role,
+            email: parsed.email,
+            name: parsed.name || parsed.email,
+          })
+        }
+      }
+    } catch {
+      // Ignore cache parse error
+    }
+
     syncSession()
 
     const { data: listener } = supabase.auth.onAuthStateChange(() => {
@@ -146,11 +164,11 @@ export const Header: React.FC = () => {
 
   return (
     <header className="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest border-b-2 border-outline-variant">
-      <div className="min-h-20 max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
         {/* Brand / Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink"
+          className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0"
         >
           <div className="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-black text-2xl shadow-sm shrink-0">
             🩸
@@ -161,7 +179,7 @@ export const Header: React.FC = () => {
         </Link>
 
         {/* Desktop Navigation (md:flex) */}
-        <nav className="hidden md:flex items-center flex-wrap gap-1 lg:gap-1.5">
+        <nav className="hidden md:flex items-center gap-1 lg:gap-1.5 whitespace-nowrap">
           {navLinks.map((link) => {
             const prefix = 'matchPrefix' in link && link.matchPrefix ? link.matchPrefix : link.path
             const isActive = pathname === link.path || (prefix !== '/' && pathname.startsWith(prefix))
@@ -170,7 +188,7 @@ export const Header: React.FC = () => {
                 key={link.path}
                 href={link.path}
                 prefetch={link.path === '/' ? undefined : false}
-                className={`px-2.5 lg:px-3 py-2 text-[16px] lg:font-label-md lg:text-label-md rounded-lg transition-colors border-2 whitespace-nowrap ${
+                className={`px-2 lg:px-3 py-2 font-label-md text-label-md rounded-lg transition-colors border-2 whitespace-nowrap ${
                   isActive
                     ? 'bg-primary-container text-on-primary border-primary font-bold shadow-sm'
                     : 'text-on-surface-variant hover:bg-surface-container-low border-transparent hover:border-outline-variant font-semibold'
@@ -219,7 +237,7 @@ export const Header: React.FC = () => {
           ) : (
             <Link
               href="/admin/login"
-              className="h-12 px-3 lg:px-4 bg-surface-container-lowest hover:bg-surface-container-low border-2 border-primary text-primary rounded-lg flex items-center gap-1.5 text-[16px] lg:font-label-lg lg:text-label-lg font-extrabold transition-colors shadow-sm whitespace-nowrap"
+              className="h-12 px-3 lg:px-4 bg-surface-container-lowest hover:bg-surface-container-low border-2 border-primary text-primary rounded-lg flex items-center gap-1.5 font-label-lg text-label-lg font-extrabold transition-colors shadow-sm whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[20px]">lock</span>
               <span>Hospital / Admin Login</span>

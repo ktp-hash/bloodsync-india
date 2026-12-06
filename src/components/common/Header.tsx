@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 
 interface ActiveUserSession {
@@ -13,7 +13,6 @@ interface ActiveUserSession {
 
 export const Header: React.FC = () => {
   const pathname = usePathname()
-  const router = useRouter()
   const [userSession, setUserSession] = useState<ActiveUserSession | null>(null)
   const [lastRequestPath, setLastRequestPath] = useState('/requests/latest')
   const [isSigningOut, setIsSigningOut] = useState(false)
@@ -81,7 +80,7 @@ export const Header: React.FC = () => {
       localStorage.removeItem('bloodsync_session')
       setUserSession(null)
 
-      router.push(wasInstitutional ? '/admin/login' : '/')
+      window.location.assign(wasInstitutional ? '/admin/login' : '/')
     } finally {
       setIsSigningOut(false)
     }
@@ -146,6 +145,7 @@ export const Header: React.FC = () => {
               <Link
                 key={link.path}
                 href={link.path}
+                prefetch={link.path === '/' ? undefined : false}
                 className={`px-3 py-2 font-label-md text-label-md rounded-lg transition-colors border-2 whitespace-nowrap ${
                   isActive
                     ? 'bg-primary-container text-on-primary border-primary font-bold shadow-sm'

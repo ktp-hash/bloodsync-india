@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase/client'
 import type { Database } from '@/types/database.types'
@@ -41,7 +40,6 @@ function normalizeIndianPhone(raw: string): string {
 }
 
 export default function InstitutionalLoginPage() {
-  const router = useRouter()
   const signInPasswordRef = useRef<HTMLInputElement | null>(null)
 
   const [activeTab, setActiveTab] = useState<'signin' | 'register'>('signin')
@@ -143,10 +141,10 @@ export default function InstitutionalLoginPage() {
 
       if (userRole === 'admin') {
         persistSessionCookies('admin', userEmail, userName)
-        router.push('/admin')
+        window.location.assign('/admin')
       } else if (userRole === 'blood_centre') {
         persistSessionCookies('blood_centre', userEmail, userName)
-        router.push('/centre')
+        window.location.assign('/centre')
       } else {
         await supabase.auth.signOut()
         document.cookie = `bloodsync_role=; path=/; max-age=0`
@@ -227,7 +225,7 @@ export default function InstitutionalLoginPage() {
       }
 
       persistSessionCookies('blood_centre', targetEmail, regMedicalOfficer.trim())
-      router.push('/centre')
+      window.location.assign('/centre')
     } catch {
       setErrorMessage('Unable to complete Blood Centre onboarding right now. Please try again.')
       setIsLoading(false)

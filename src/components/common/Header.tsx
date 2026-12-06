@@ -164,16 +164,16 @@ export const Header: React.FC = () => {
 
   return (
     <header className="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest border-b-2 border-outline-variant">
-      <div className="h-20 max-w-7xl mx-auto px-4 py-3 md:px-6 md:py-0 flex items-center justify-between gap-3">
+      <div className="h-20 max-w-7xl mx-auto px-3 py-3 md:px-6 md:py-0 flex items-center justify-between gap-2 md:gap-3">
         {/* Brand / Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 min-w-0 shrink-0"
+          className="flex items-center gap-2 md:gap-2.5 min-w-0 shrink-0"
         >
-          <div className="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-black text-2xl shadow-sm shrink-0">
+          <div className="w-9 h-9 md:w-10 md:h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-black text-xl md:text-2xl shadow-sm shrink-0">
             🩸
           </div>
-          <span className="text-xl font-bold md:font-headline-sm md:text-headline-sm text-on-surface tracking-tight whitespace-nowrap">
+          <span className="text-[19px] sm:text-xl font-bold md:font-headline-sm md:text-headline-sm text-on-surface tracking-tight whitespace-nowrap">
             BloodSync India
           </span>
         </Link>
@@ -252,7 +252,7 @@ export const Header: React.FC = () => {
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="md:hidden h-12 min-w-[48px] px-4 bg-white hover:bg-surface-container-high text-on-surface border-2 border-[#CBD5E1] rounded-xl text-[18px] font-bold flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap"
+          className="md:hidden h-12 min-w-[48px] px-3 bg-white hover:bg-surface-container-high text-on-surface border-2 border-[#CBD5E1] rounded-xl text-[18px] font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
         >
           <span className="material-symbols-outlined text-[22px]">
             {isMobileMenuOpen ? 'close' : 'menu'}

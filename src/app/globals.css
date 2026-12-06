@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+    color: #090D16;
+    background-color: #F8FAFC;
+    font-size: 18px; /* 18px base typography per Solid Clinical WCAG AAA */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: #F8FAFC;
+    color: #090D16;
+  }
+
+  /* Larger Text Size Mode (135% scale: 24.3px from 18px base) */
+  html.text-scale-double {
+    font-size: 24.3px !important;
+  }
+
+  /* High Contrast Mode */
+  html.theme-high-contrast {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  html.theme-high-contrast .border-outline-variant,
+  html.theme-high-contrast [class*="border-"] {
+    border-color: #000000 !important;
+    border-width: 3px !important;
+  }
+
+  html.theme-high-contrast .bg-surface-container-lowest,
+  html.theme-high-contrast .bg-surface-container-low,
+  html.theme-high-contrast .bg-surface-container {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  html.theme-high-contrast .text-on-surface-variant {
+    color: #000000 !important;
+    font-weight: 700 !important;
+  }
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
